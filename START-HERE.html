@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>GambCord v5.2 — Start here</title><style>:root{--ink:#252336;--muted:#6d687d;--line:#e5e0ec;--accent:#7052bc;--paper:#fff;--bg:#f6f4fa}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}header{background:#191722;color:#f1eef8;padding:36px max(26px,calc((100vw - 1150px)/2));border-bottom:4px solid #a594ff}header .brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:800;color:#d2c6ff;letter-spacing:-.5px}.brand img{width:36px;height:36px}header h1{font-size:34px;letter-spacing:-.9px;line-height:1.25;margin:20px 0 12px}header p{color:#b2adc4;max-width:850px;margin:0}.quick-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:21px}.quick-links a{color:#e7e1fb;background:#282336;border:1px solid #49415c;border-radius:8px;padding:7px 14px;text-decoration:none;font-size:13px}.layout{max-width:1220px;margin:auto;padding:35px 24px 70px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:35px}aside{align-self:start;position:sticky;top:22px;max-height:calc(100vh - 44px);overflow-y:auto;padding-right:8px}aside strong{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#827491}nav{display:grid;gap:3px;margin-top:12px}nav a{font-size:12px;line-height:1.6;color:#655e76;text-decoration:none;padding:6px 10px;border-left:2px solid transparent}nav a:hover{color:var(--accent);border-color:var(--accent);background:#ebe4f7}nav .upgrade-link{font-weight:700;color:var(--accent);border:1px solid #e0d7ef;border-radius:7px;margin-bottom:12px}.guide{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0;padding:32px 39px;box-shadow:0 6px 30px #26123905}.guide h1{font-size:27px;letter-spacing:-.65px;line-height:1.35;margin:0 0 20px}.guide h2{font-size:22px;line-height:1.35;letter-spacing:-.5px;margin:36px 0 17px;padding-top:28px;border-top:1px solid var(--line)}.guide h3{font-size:17px;line-height:1.5;margin:26px 0 12px}.guide p{margin:12px 0 16px}.guide a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}.guide li{margin:7px 0}.guide code{font-size:12px;background:#f1edf7;padding:3px 5px;border-radius:4px;overflow-wrap:anywhere}.guide pre{background:#201b2b;color:#ebe6f6;border-radius:9px;padding:18px 20px;overflow-x:auto;font-size:12px;line-height:1.75}.guide pre code{background:none;color:inherit;padding:0;white-space:pre;overflow-wrap:normal}.guide table{border-collapse:collapse;display:block;overflow-x:auto;width:100%;font-size:12px;line-height:1.7;margin:20px 0}.guide th{background:#f1ecf8;text-align:left;color:#514060}.guide th,.guide td{padding:11px 13px;border:1px solid #e0dbe8;min-width:115px;vertical-align:top}.guide tr:nth-child(even){background:#fbfafd}.guide blockquote{border-left:3px solid #a594ff;background:#f4effb;padding:5px 20px;margin:20px 0}.guide hr{border:0;border-top:1px solid var(--line);margin:32px 0}.upgrade-section{border-top:4px solid #a594ff;margin-top:50px;padding-top:32px}.foot{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px;margin-top:32px}@media(max-width:850px){.layout{display:block;padding:20px 14px}aside{position:static;max-height:none;margin-bottom:22px}nav{grid-template-columns:repeat(2,1fr)}.upgrade-link{grid-column:1/-1}.guide{padding:23px}header{padding:28px 24px}header h1{font-size:29px}.guide h2{font-size:21px}}@media print{body{background:#fff}header{background:#fff;color:#252336;padding:0;border:0}header p{color:#6d687d}.brand{color:#252336!important}.quick-links,aside{display:none}.layout{display:block;padding:20px 0}.guide{border:0;padding:0;box-shadow:none}.guide h2{break-after:avoid}pre,table{break-inside:avoid}}</style></head><body><header><div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMTIiIHkxPSIxMiIgeDI9IjUzIiB5Mj0iNTQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjODJlZmY0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWQ4YmZmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPHBhdGggZD0iTTE2IDNoMzJsMTMgMTN2MzJMNDggNjFIMTZMMyA0OFYxNkwxNiAzWiIgZmlsbD0iIzEwMWMyZSIvPgogIDxwYXRoIGQ9Ik0xNyA1aDMwbDEyIDEydjMwTDQ3IDU5SDE3TDUgNDdWMTdMMTcgNVoiIHN0cm9rZT0idXJsKCNnKSIgc3Ryb2tlLW9wYWNpdHk9Ii4zOCIvPgogIDxwYXRoIGQ9Ik00NSAyMWExNyAxNyAwIDEgMCAzIDIwSDMzdi04aDI0QzU3IDQ4IDQ2IDU3IDMzIDU3IDE5IDU3IDggNDYgOCAzMkEyNSAyNSAwIDAgMSA1MCAxNGwtNSA3WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiA2KSBzY2FsZSguOCkiIGZpbGw9InVybCgjZykiLz4KICA8cGF0aCBkPSJNNDYgMTNoN001MCAxMHY3IiBzdHJva2U9IiNhN2Y1ZjYiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTEgNDZ2N2g3IiBzdHJva2U9IiNhNzhiZmEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="">GambCord</div><h1>Your squad. Your server. Ready to launch.</h1><p>GambCord v5.2.0 · Complete setup, updates, profile pictures, Tenor GIFs, gaming effects, Minecraft matchmaking, voice, and quota instructions.</p><div class="quick-links"><a href="#setup">Set up a new installation</a><a href="#update52">Update from v5.0 or v5.1</a><a href="#upgrade">Upgrade v1, v2, v3, or v4</a><a href="#voice">Voice, camera, and screen sharing</a><a href="#queue">Minecraft voice queue</a><a href="#use-the-new-community-features">Learn the new features</a></div></header><div class="layout"><aside><strong>In this guide</strong><nav aria-label="Guide sections"><a class="upgrade-link" href="#update52">Update: automatic Tenor search</a><a class="upgrade-link" href="#update51">Update v5: pictures and GIFs</a><a class="upgrade-link" href="#upgrade">Upgrade an existing installation</a><a class="upgrade-link" href="#voice">Voice, camera, and screen sharing</a><a class="upgrade-link" href="#queue">Minecraft voice queue</a><a href="#1-try-the-app-first">1. Try the app first</a><a href="#2-understand-the-two-parts">2. Understand the two parts</a><a href="#3-create-a-firebase-project">3. Create a Firebase project</a><a href="#4-create-and-lock-down-firestore">4. Create and lock down Firestore</a><a href="#5-create-a-restricted-firebase-service-account">5. Create a restricted Firebase service account</a><a href="#6-create-the-cloudflare-backend-and-database">6. Create the Cloudflare backend and database</a><a href="#7-edit-the-worker-configuration">7. Edit the Worker configuration</a><a href="#8-deploy-and-add-the-private-credential">8. Deploy and add the private credential</a><a href="#9-configure-the-website">9. Configure the website</a><a href="#10-upload-to-github-pages">10. Upload to GitHub Pages</a><a href="#11-test-with-two-accounts">11. Test with two accounts</a><a href="#use-the-new-community-features">Use the new community features</a><a href="#how-quota-protection-and-fallback-work">How quota protection and fallback work</a><a href="#alternative-deploy-from-github-actions">Alternative: deploy from GitHub Actions</a><a href="#maintenance">Maintenance</a><a href="#troubleshooting">Troubleshooting</a><a href="#official-references">Official references</a></nav></aside><main class="guide"><section id="setup"><h1 id="gambcord-v52-setup-guide">GambCord v5.2 setup guide</h1>
+<p>This guide takes you from the download to a working chat app at an address such as <code>https://YOURNAME.github.io/gambcord/</code>.</p>
+<p><strong>Already using v5.0 or v5.1?</strong> Follow <a href="#update52">UPDATE-5.2.md</a> to update the Worker and website for automatic Tenor GIF search. No new database migration or Tenor key is needed.</p>
+<p><strong>Already deployed DonutCord or GambCord v2/v3/v4?</strong> Follow <a href="#upgrade">UPGRADE.md</a> first to keep your existing accounts, Worker address, database, and history. You do not need a new Firebase project for this update.</p>
+<p><strong>You need three free accounts:</strong> GitHub, Firebase/Google, and Cloudflare. Firebase handles the account emails, so you do not need SendGrid, Resend, an SMTP server, or a paid email service. Cloudflare supplies the small backend needed to enforce shared limits and keep a second copy of chat data.</p>
+<p>The files are prepared for deployment, but your own Firebase project, Cloudflare database, credentials, and GitHub Pages site must be configured before real people can chat. The built-in demo works before that setup.</p>
+<p><strong>Choose your deployment route:</strong> steps 6–10 use a local terminal. If you use Windows 10 or prefer to run deployment in GitHub, complete Firebase steps 3–5 and then follow <a href="#alternative-deploy-from-github-actions">Alternative: deploy from GitHub Actions</a>. Both routes use the same app and services.</p>
+<h2 id="1-try-the-app-first">1. Try the app first</h2>
+<p>Extract the complete ZIP into an ordinary folder. On Windows, run <code>START-PREVIEW.bat</code>. Alternatively, install the current Node.js LTS release from <a href="https://nodejs.org/">nodejs.org</a> and run this command from the extracted <code>gambcord</code> folder:</p>
+<pre><code class="language-text">node scripts/preview.mjs
+</code></pre>
+<p>Open the local URL printed in the terminal, then choose <strong>Explore the demo</strong>. The demo lets you try the layout and chat controls without creating cloud accounts. It is a local simulation, not a connection to other users.</p>
+<p>Do not open <code>web/index.html</code> by double-clicking it. JavaScript modules need the local preview server or an HTTPS host such as GitHub Pages.</p>
+<h2 id="2-understand-the-two-parts">2. Understand the two parts</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where it runs</th>
+<th>What you configure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Website</td>
+<td>GitHub Pages</td>
+<td><code>web/config.js</code></td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Cloudflare Worker and D1</td>
+<td><code>backend/wrangler.toml</code>, database binding, Worker secret</td>
+</tr>
+<tr>
+<td>Accounts and recent snapshots</td>
+<td>Firebase</td>
+<td>Authentication, Firestore, and service-account permission</td>
+</tr>
+</tbody></table>
+<p>GitHub Pages serves static files; it cannot run the trusted backend itself. The Worker checks every chat request and enforces the shared daily budget. Restricting requests only in browser JavaScript would let anyone bypass the limit by changing the JavaScript.</p>
+<p>The browser signs into Firebase, then sends its Firebase ID token to your Worker. The Worker verifies that token and that the email is verified. Server/channel membership, roles, channel permissions, bans, and timeouts are checked in D1 before private data is returned or changed. Public Firestore access stays disabled.</p>
+<h2 id="3-create-a-firebase-project">3. Create a Firebase project</h2>
+<ol>
+<li>Open the <a href="https://console.firebase.google.com/">Firebase console</a> and create a new project, such as <code>GambCord</code>.</li>
+<li>Keep the project on the <strong>Spark</strong> plan. You do not need to connect billing for this app. Google Analytics is optional and is not required by GambCord.</li>
+<li>In the project overview, choose the web-app icon <strong><code>&lt;/&gt;</code></strong>, register an app named <code>GambCord</code>, and find its Firebase configuration object. You do not need Firebase Hosting.</li>
+<li>Keep that configuration available for step 9. It contains <code>apiKey</code>, <code>authDomain</code>, <code>projectId</code>, <code>messagingSenderId</code>, and <code>appId</code>. Some projects also show <code>storageBucket</code> or <code>measurementId</code>; GambCord does not use them.</li>
+</ol>
+<p>The Firebase web <code>apiKey</code> is intended to appear in browser code. It is not the private service-account key used later. The security boundary for chat data is the Worker plus the closed database rules, not hiding this public config.</p>
+<h3 id="enable-emailpassword-accounts">Enable email/password accounts</h3>
+<ol>
+<li>Open <strong>Authentication</strong>. In the current console it may be grouped under <strong>Security</strong>.</li>
+<li>Choose <strong>Get started</strong> if necessary, then open <strong>Sign-in method</strong>.</li>
+<li>Enable <strong>Email/Password</strong> and save.</li>
+<li>Also enable <strong>Email link (passwordless sign-in)</strong>. Normal accounts still use email/password; this enables the verified username-recovery link.</li>
+<li>Under <strong>Authentication → Settings → Authorized domains</strong>, add your GitHub Pages hostname, such as <code>YOURNAME.github.io</code>. Enter the hostname only: no <code>https://</code> and no <code>/gambcord/</code> path.</li>
+<li>For local testing, also add <code>localhost</code>. New Firebase projects no longer necessarily include it automatically. Remove this development domain later if you do not need local sign-in.</li>
+<li>Under <strong>Authentication → Templates</strong>, change the sender name to <code>GambCord</code> if desired. Keep Firebase’s default email action handler; the username link continues back to your configured website.</li>
+<li>Under Authentication settings, configure the password policy in enforcement mode for new passwords: minimum <strong>8</strong>, maximum <strong>128</strong> characters. The UI uses the same signup limits. Existing users can still enter a shorter old password to sign in; review Firebase’s existing-user policy behavior before tightening a live project.</li>
+</ol>
+<p>Firebase sends the verification and reset messages. No email password or SMTP key belongs in the website. The free email allowance is finite: at the time this guide was checked, Spark allowed 1,000 verification emails/day and 150 password-reset emails/day. Email-link sign-in permits only <strong>5 emails/day</strong> on Spark. GambCord’s gateway reserves at most <strong>75 password-reset attempts and 4 username-link attempts per UTC day</strong>, leaving some headroom. Verification emails use Firebase’s built-in provider controls. <a href="https://firebase.google.com/docs/auth/web/password-auth">Firebase password authentication</a> · <a href="https://firebase.google.com/docs/auth/limits">Authentication limits</a> · <a href="https://firebase.google.com/docs/auth/faq-and-troubleshooting">Authorized-domain troubleshooting</a></p>
+<h2 id="4-create-and-lock-down-firestore">4. Create and lock down Firestore</h2>
+<ol>
+<li>In your Firebase project, open <strong>Firestore Database</strong> (sometimes under <strong>Databases &amp; Storage</strong>) and choose <strong>Create database</strong>.</li>
+<li>Choose <strong>Standard edition</strong>, the default database named <strong><code>(default)</code></strong>, and a suitable location. This app is configured for that default database.</li>
+<li>Start in <strong>production mode</strong>.</li>
+<li>Open the database&#39;s <strong>Rules</strong> tab.</li>
+<li>Replace the rules with the complete contents of <code>backend/firestore.rules</code>, then click <strong>Publish</strong>.</li>
+</ol>
+<p>The supplied rules deny direct reads and writes:</p>
+<pre><code class="language-text">rules_version = &#39;2&#39;;
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+</code></pre>
+<p>That is intentional. The browser must go through the Worker so it cannot bypass the shared limiter. The Worker uses a Google service account, whose access is governed by IAM rather than these client rules. Do not switch to test-mode rules to fix a setup problem. <a href="https://firebase.google.com/docs/firestore/use-rest-api">Firestore REST authentication</a></p>
+<p>No manual collections or composite indexes are required. The Worker creates its recent-message snapshots as chats are used.</p>
+<h2 id="5-create-a-restricted-firebase-service-account">5. Create a restricted Firebase service account</h2>
+<p>This is the private credential that lets your Worker update Firestore. It must stay out of the GitHub repository and out of <code>web/config.js</code>.</p>
+<ol>
+<li>Open <a href="https://console.cloud.google.com/">Google Cloud Console</a> and select the same project ID as your Firebase project.</li>
+<li>Open <strong>IAM &amp; Admin → Service Accounts → Create service account</strong>.</li>
+<li>Name it <code>gambcord-worker</code>.</li>
+<li>Grant the role <strong>Cloud Datastore User</strong>, whose role ID is <strong><code>roles/datastore.user</code></strong>. This is the data read/write role Firestore documents for service accounts. Do not grant project Owner or Editor.</li>
+<li>Finish creating the service account. Open it, go to <strong>Keys</strong>, choose <strong>Add key → Create new key → JSON</strong>, and download the JSON file.</li>
+<li>Store the downloaded JSON outside the extracted project folder and outside every Git repository. You will use its file path in step 8.</li>
+</ol>
+<p>If your Google account is managed by a workplace or school, its administrator may prohibit service-account keys. This deployment method then needs an approved alternative from that administrator; changing the app&#39;s JavaScript cannot bypass that policy.</p>
+<p><a href="https://firebase.google.com/docs/firestore/security/iam">Firestore IAM roles</a> · <a href="https://firebase.google.com/docs/firestore/quickstart-server">Firestore server setup</a></p>
+<h2 id="6-create-the-cloudflare-backend-and-database">6. Create the Cloudflare backend and database</h2>
+<p>Current Wrangler supports Windows 11, macOS 13.5+, and Linux with glib 2.35. If your computer is on Windows 10, use the GitHub Actions alternative rather than relying on unsupported local Wrangler behavior. The static website itself runs in a normal modern browser. <a href="https://developers.cloudflare.com/workers/wrangler/install-and-update/">Wrangler system requirements</a></p>
+<ol>
+<li>Create a free account at <a href="https://dash.cloudflare.com/">Cloudflare</a>. You do not need to buy a domain. Use the <strong>Workers Free</strong> plan.</li>
+<li>Install the current Node.js LTS release if you have not already. Close and reopen your terminal after installing it.</li>
+<li>Open a terminal in the extracted <code>gambcord/backend</code> folder. In Windows File Explorer, open that folder, click the address bar, type <code>cmd</code>, and press Enter.</li>
+<li>Run:</li>
+</ol>
+<pre><code class="language-text">npm install
+npx wrangler login
+</code></pre>
+<p>The login command opens your browser. Sign into Cloudflare and authorize Wrangler, Cloudflare&#39;s deployment tool.</p>
+<ol start="5">
+<li>Create the database:</li>
+</ol>
+<pre><code class="language-text">npx wrangler d1 create gambcord
+</code></pre>
+<p>The command prints a database ID. Keep that output available for the next step. This database stores the chat journal and membership information, so use this same database for later deployments of the same app.</p>
+<p>PowerShell users can use <code>npm.cmd</code> and <code>npx.cmd</code> instead of <code>npm</code> and <code>npx</code> if Windows blocks the <code>.ps1</code> launcher. You do not need to change the computer&#39;s execution policy just to run these commands.</p>
+<p><a href="https://developers.cloudflare.com/d1/get-started/">Cloudflare D1 getting started</a></p>
+<h2 id="7-edit-the-worker-configuration">7. Edit the Worker configuration</h2>
+<p>Open <code>backend/wrangler.toml</code> in a text editor. Replace the placeholders while keeping the file&#39;s existing structure.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value to enter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td><code>gambcord-api</code>, or another Worker name you prefer.</td>
+</tr>
+<tr>
+<td><code>FIREBASE_PROJECT_ID</code></td>
+<td>The exact Firebase project ID, not its display name.</td>
+</tr>
+<tr>
+<td><code>FIREBASE_WEB_API_KEY</code></td>
+<td>The same public <code>apiKey</code> from the Firebase web configuration; needed by the recovery gateway.</td>
+</tr>
+<tr>
+<td><code>PUBLIC_APP_URL</code></td>
+<td>Full published website URL, e.g. <code>https://YOURNAME.github.io/gambcord/</code>; include the repository path, no query/fragment.</td>
+</tr>
+<tr>
+<td><code>UPLOAD_TOTAL_BYTES</code></td>
+<td>Keep <code>&quot;67108864&quot;</code> for 64 MiB shared by chat images/GIFs and profile/server artwork, or lower it.</td>
+</tr>
+<tr>
+<td><code>ALLOWED_ORIGINS</code></td>
+<td><code>https://YOURNAME.github.io</code> for the public app.</td>
+</tr>
+<tr>
+<td>D1 <code>binding</code></td>
+<td>Keep <code>DB</code>.</td>
+</tr>
+<tr>
+<td>D1 <code>database_name</code></td>
+<td>Keep <code>gambcord</code>, matching the database you created.</td>
+</tr>
+<tr>
+<td>D1 <code>database_id</code></td>
+<td>The ID printed by <code>wrangler d1 create</code>.</td>
+</tr>
+<tr>
+<td>Voice Durable Object</td>
+<td>Keep <code>VOICE_ROOMS</code> with class <code>GambCordVoiceRoom</code> and the existing <code>v3-voice-rooms</code> migration.</td>
+</tr>
+<tr>
+<td>Queue Durable Object</td>
+<td>Keep <code>MINECRAFT_QUEUE</code> with class <code>GambCordMinecraftQueue</code> and the new <code>v5-minecraft-queue</code> migration. Both use <code>new_sqlite_classes</code>; Wrangler creates the namespaces during deployment.</td>
+</tr>
+<tr>
+<td><code>MINECRAFT_QUEUE_ENABLED</code></td>
+<td>Keep <code>&quot;true&quot;</code> to enable the global Minecraft queue.</td>
+</tr>
+<tr>
+<td><code>VOICE_ENABLED</code></td>
+<td>Keep <code>&quot;true&quot;</code> to enable voice, camera, and screen sharing.</td>
+</tr>
+<tr>
+<td><code>TENOR_SEARCH_ENABLED</code></td>
+<td>Keep <code>&quot;true&quot;</code> for automatic Tenor search. No Tenor key is needed; <code>&quot;false&quot;</code> keeps the starter gallery and upload option available.</td>
+</tr>
+<tr>
+<td><code>TENOR_SEARCHES_PER_DAY</code> / <code>TENOR_FETCHES_PER_DAY</code></td>
+<td>Keep <code>&quot;2000&quot;</code> search requests and <code>&quot;500&quot;</code> upstream page fetches per app/UTC day, or lower them. The built-in ceilings cannot be raised with these settings.</td>
+</tr>
+</tbody></table>
+<p>For local testing as well as GitHub Pages, make the origins a comma-separated list. Use the exact origin printed by the preview server, including its port, for example:</p>
+<pre><code class="language-text">ALLOWED_ORIGINS = &quot;https://YOURNAME.github.io,http://localhost:4173&quot;
+</code></pre>
+<p>An <strong>origin</strong> contains the protocol, hostname, and optional port. It does not include a path or trailing slash. <code>https://YOURNAME.github.io/gambcord/</code> is the website address, but <code>https://YOURNAME.github.io</code> is its origin.</p>
+<p>Keep <code>FIRESTORE_ENABLED = &quot;true&quot;</code> and the supplied default limits for the first deployment. The code checks sign-in and membership even when an origin is allowed; CORS is not a replacement for those checks.</p>
+<p>Initialize the remote database from the supplied schema:</p>
+<pre><code class="language-text">npx wrangler d1 execute DB --remote --file=schema.sql
+</code></pre>
+<p>The <code>--remote</code> flag matters. Without it, you would initialize a local test database rather than the live database.</p>
+<h2 id="8-deploy-and-add-the-private-credential">8. Deploy and add the private credential</h2>
+<p>From the same <code>backend</code> folder, deploy the Worker:</p>
+<pre><code class="language-text">npx wrangler deploy
+</code></pre>
+<p>If Cloudflare asks you to choose a <code>workers.dev</code> subdomain, follow its prompt. Copy the HTTPS Worker URL Wrangler prints, such as <code>https://gambcord-api.YOURSUBDOMAIN.workers.dev</code>.</p>
+<p>Now upload the service-account JSON into a private Worker secret using the included helper. Supply your own downloaded file&#39;s path:</p>
+<pre><code class="language-text">node import-firebase-secret.mjs &quot;C:\Users\YourName\Downloads\gambcord-worker-key.json&quot;
+</code></pre>
+<p>On macOS/Linux, use the corresponding path, for example:</p>
+<pre><code class="language-text">node import-firebase-secret.mjs &quot;/Users/yourname/Downloads/gambcord-worker-key.json&quot;
+</code></pre>
+<p>The helper reads the file and feeds it to Wrangler without putting the key itself in your command history. The secret is named <strong><code>FIREBASE_SERVICE_ACCOUNT</code></strong>. Check the command&#39;s result for success. Keep the original key in secure storage; do not upload it to GitHub, paste it into chat, or put it in the website.</p>
+<p>If you prefer the Cloudflare dashboard, open <strong>Workers &amp; Pages → your Worker → Settings → Variables and Secrets</strong>, add a value of type <strong>Secret</strong> named <code>FIREBASE_SERVICE_ACCOUNT</code>, and paste the complete JSON file into that secret value. Save/deploy the change. Do not create it as an ordinary plaintext variable.</p>
+<p>Open your Worker URL followed by <code>/health</code>. It should return JSON rather than a GitHub page or a browser error. This only checks that the endpoint is reachable; the two-account test in step 11 checks the complete setup.</p>
+<p><a href="https://developers.cloudflare.com/workers/configuration/secrets/">Cloudflare secrets</a></p>
+<h2 id="9-configure-the-website">9. Configure the website</h2>
+<p>Open <code>web/config.js</code>. Fill in the public Firebase web configuration from step 3 and your Worker URL:</p>
+<pre><code class="language-javascript">export default {
+  appName: &quot;GambCord&quot;,
+  firebase: {
+    apiKey: &quot;YOUR_FIREBASE_WEB_API_KEY&quot;,
+    authDomain: &quot;YOUR_PROJECT_ID.firebaseapp.com&quot;,
+    projectId: &quot;YOUR_PROJECT_ID&quot;,
+    messagingSenderId: &quot;YOUR_MESSAGING_SENDER_ID&quot;,
+    appId: &quot;YOUR_FIREBASE_WEB_APP_ID&quot;
+  },
+  apiBaseUrl: &quot;https://gambcord-api.YOURSUBDOMAIN.workers.dev&quot;,
+  pollIntervalMs: 10000,
+  idlePollIntervalMs: 30000
+};
+</code></pre>
+<p>Copy the exact Firebase values rather than guessing them. Keep the Worker URL free of <code>/v1</code> and a trailing slash. The app adds its API paths automatically.</p>
+<p>The public config does not contain passwords or the service-account JSON. The website uses Firebase&#39;s browser authentication SDK and sends chat requests to the Worker; it does not directly connect to Firestore.</p>
+<h2 id="10-upload-to-github-pages">10. Upload to GitHub Pages</h2>
+<ol>
+<li>Sign into <a href="https://github.com/">GitHub</a> and create a repository named <code>gambcord</code>.</li>
+<li>Select <strong>Public</strong> if you are using GitHub Free; free Pages publishing is available for public repositories.</li>
+<li>In the repository, choose <strong>Add file → Upload files</strong>.</li>
+<li>Upload the <strong>contents of <code>web/</code></strong>, including <code>index.html</code>, <code>styles.css</code>, <code>app.js</code>, <code>config.js</code>, and the assets folder. <code>index.html</code> must be at the repository root, not inside another <code>web</code> or <code>gambcord</code> folder. Include <code>.nojekyll</code> if your file picker displays it.</li>
+<li>Commit the files to <code>main</code>.</li>
+<li>Open <strong>Settings → Pages</strong>.</li>
+<li>Under <strong>Build and deployment</strong>, choose <strong>Deploy from a branch</strong>.</li>
+<li>Select branch <strong><code>main</code></strong>, folder <strong><code>/ (root)</code></strong>, and save.</li>
+<li>Wait for GitHub to show the published URL. Open it when the Pages build has finished.</li>
+</ol>
+<p>The normal project URL is <code>https://YOURNAME.github.io/gambcord/</code>. Relative asset paths in this package support that repository subfolder. No custom domain or paid hosting is required.</p>
+<p>The backend source can remain on your computer; it runs on Cloudflare, not GitHub Pages. The simple upload route needs only the <code>web/</code> contents. Never upload the service-account JSON, <code>.dev.vars</code>, <code>.env</code> files, database exports, or other secrets.</p>
+<p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages publishing sources</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">About GitHub Pages</a></p>
+<h2 id="11-test-with-two-accounts">11. Test with two accounts</h2>
+<ol>
+<li>Open the published website, create your account, and check your email, including the spam folder.</li>
+<li>Follow the verification link. Return to GambCord and refresh verification using the on-screen control. Sign out and back in if the browser still has the older unverified sign-in token.</li>
+<li>Choose your profile handle. This is the name another user enters when starting a direct message.</li>
+<li>Create a server and send a message in its first channel.</li>
+<li>Create an invitation and copy its link.</li>
+<li>Open a private/incognito browser window, create a second account using another email, verify it, then use the invitation to join.</li>
+<li>Send messages from both accounts, edit and delete a message, and check that both windows update.</li>
+<li>Try a direct message by entering the other account&#39;s handle.</li>
+<li>Open the usage/status view and check whether recent messages are being served from Firestore or the backup.</li>
+<li>Create a <strong>Voice</strong> channel from the server’s channel controls, then click it from both accounts. You join muted; turn on microphones explicitly. Test cameras, screen sharing, and server mute using <a href="#voice-8-live-acceptance-checklist">the full voice checklist</a>.</li>
+<li>Upload an image and GIF. Click <strong>GIF</strong> to check automatic Tenor results, type another search, choose a GIF, and send it with an optional caption. Create a friend group and test block/unfriend. On sign-out, test one password reset and one username-recovery link; the free username-link allowance is small.</li>
+</ol>
+<p>Both accounts must use the same published website and Worker. The demo is separate from these live accounts.</p>
+<h2 id="use-the-new-community-features">Use the new community features</h2>
+<h3 id="friends-and-clickable-profiles">Friends and clickable profiles</h3>
+<p>Open <strong>Friends</strong> from the home button in the left rail. Add someone using their exact profile handle. They must already have created a live account on the same GambCord deployment. The recipient opens their pending requests and accepts or declines; the sender can cancel an outgoing request. Use <strong>Unfriend</strong> from a friend’s profile or menu to remove that relationship later. Unfriending keeps chat history and does not prohibit future DMs. Limits are 100 friends, 30 outgoing requests, and 50 incoming requests per account.</p>
+<p>Click a person&#39;s avatar in a conversation, member list, or friend list to open a compact profile card beside it. The card stays within the viewport; click outside, press Escape, or use its close button to dismiss it. You can see their public bio, avatar, banner, effect, and handle, then add them as a friend or start a direct conversation. Their email address is never displayed. Existing DMs and starting a DM by exact handle do not require an accepted friendship.</p>
+<p>Open your own profile/settings to edit your name, handle, bio, uploaded avatar, uploaded banner, color, and effect. Choose <strong>Upload profile picture</strong> or <strong>Upload profile banner</strong>, select a still image, drag it into position, adjust zoom, and confirm the crop. Save the profile to publish the uploaded artwork. The same upload-and-crop controls appear for server icons and banners in server settings; changing those requires <strong>Manage server</strong>. Use the remove control to return to the generated appearance.</p>
+<p>The crop editor supports mouse/touch dragging, zoom and position sliders, reset, cancel, and keyboard controls. It accepts PNG/JPEG/WebP sources up to 20 MiB and 60 megapixels and exports an image up to 1 MiB. Avatar/icon crops are square at 512 × 512; profile banners are 3:1 at 1,200 × 400; server banners are 16:9 at 1,280 × 720. GIFs remain supported in chat, but are not accepted by this still-image crop editor. The source stays in your browser; only the exported crop is uploaded. Select the original file again if you want a different crop later.</p>
+<p>Choose a scene in the effect gallery: <strong>Ringworld</strong> (Halo-inspired orbital ring and visor display), <strong>Los Santos</strong> (GTA V-inspired skyline/searchlight), <strong>Vice Nights</strong> (GTA VI-inspired palms, sunset, and neon road), <strong>Overworld</strong> (Minecraft-inspired islands/portal), <strong>Neon District</strong> (cyberpunk towers/rain), <strong>Midnight Run</strong> (racing lights/road), or <strong>High Score</strong> (arcade cabinet/pixel art). <strong>Clean</strong> turns the scene off. Legacy Glow, Sparkle, and Orbit preferences map to Neon District, High Score, and Ringworld. Uploaded banners remain visible under the effect treatment; the profile stays a compact click-off popout. Animations respect reduced-motion preferences.</p>
+<p>Committed profile artwork is visible to other verified GambCord users, like public profile information; it is not private chat media. Server artwork requires current server membership. A new unsaved artwork upload is visible only to its uploader for one hour. Replacing/removing artwork frees the old unreferenced file, and canceling an editor cleans up new pending uploads when the connection permits.</p>
+<h3 id="groups-blocks-and-recovery">Groups, blocks, and recovery</h3>
+<p>In <strong>Friends</strong>, choose <strong>New group</strong>, enter a group name, and select accepted friends. A group supports 10 members including you. The owner can rename it, add accepted friends, or remove members from <strong>Group details</strong>. Members can leave. If the owner leaves, ownership goes to the oldest remaining member with an available owned-group slot; the last departure archives the group. If every remaining member already owns 5 groups, the owner must free an ownership slot or remove members before leaving. Accounts may own 5 and join 20 groups. Removed members immediately lose API access; active calls receive revocation and remain bounded by their access leases.</p>
+<p>Choose <strong>Block</strong> on a profile or right-click menu to stop direct messages, calls, friend requests, and new group invitations in either direction. Blocking also removes an existing friendship/request. <strong>Friends → Blocked</strong> lists blocked users and supports <strong>Unblock</strong>. Shared servers and existing groups remain shared: messages from people you blocked are redacted for you, their uploaded images are denied, and the standard voice client does not connect your media to theirs. Blocking is personal privacy; it does not kick or ban someone. Unblocking does not restore friendship automatically.</p>
+<p>Use <strong>Forgot password?</strong> or <strong>Forgot username?</strong> on the sign-in screen. Password recovery emails a reset link. Username recovery emails a sign-in link to a known registered address; completing that link proves access to the email, signs in, and reveals only that account’s handle. Open the link in the same browser when possible. On another device, enter the matching email when prompted; it is never placed in the link’s query string. Existing users need one verified v4 sign-in before their email hash is indexed for username recovery. Ordinary email/password sign-in does not need a username and remains the simplest way to view it.</p>
+<p>Recovery limits are enforced in the Worker: 60 seconds per email, 3/email/hour and 5/email/day, 5/IP/hour and 10/IP/day, and 200 attempts across the app/day. Password and username requests share the identity counters. Provider attempts are capped separately at 75 reset emails and 4 username links/day; failed provider attempts still count. Recovery responses are generic and do not disclose whether an account exists. If delivery is unavailable or the daily mail allowance is used, no email is promised. Check spam, wait for the shown cooldown, and avoid repeatedly requesting links.</p>
+<p>Firebase’s public client API can be called outside this app. The gateway limits GambCord’s recovery endpoint; Firebase’s own limits and anti-abuse controls govern direct provider calls. An app limiter cannot guarantee an account-wide cap on all Firebase email activity. <a href="https://firebase.google.com/docs/auth/web/email-link-auth">Email-link authentication</a> · <a href="https://firebase.google.com/docs/auth/limits">Firebase Auth limits</a></p>
+<h3 id="character-limits">Character limits</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Username/handle</td>
+<td>3–24 characters; letters, numbers, underscore</td>
+</tr>
+<tr>
+<td>Display name</td>
+<td>1–40 characters</td>
+</tr>
+<tr>
+<td>Bio</td>
+<td>Up to 300 characters</td>
+</tr>
+<tr>
+<td>New password</td>
+<td>8–128 characters; also enforce through Firebase’s password policy</td>
+</tr>
+<tr>
+<td>Message</td>
+<td>Up to 2,000 characters</td>
+</tr>
+</tbody></table>
+<p>Passwords go directly to Firebase Authentication through its SDK. The Worker does not receive or store them. Public profile text is validated in the UI and backend.</p>
+<h3 id="roles-moderators-and-channel-permissions">Roles, moderators, and channel permissions</h3>
+<p>As the server owner, open the server menu and its role controls. Create a role, choose its color and position, then enable the permissions it needs. The <strong>Moderator</strong> preset provides a starting point; review its choices before assigning it. Add the role to a member through their member/profile menu.</p>
+<p>Higher role positions outrank lower positions. <code>@everyone</code> is position zero and applies to every member. Other positions range from 1 to 99. The owner sits above the role hierarchy. There are at most 20 roles including <code>@everyone</code> and at most 10 assigned roles per member.</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>What it enables</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View channel</td>
+<td>See and read the channel.</td>
+</tr>
+<tr>
+<td>Send messages</td>
+<td>Post and edit your messages.</td>
+</tr>
+<tr>
+<td>Add reactions</td>
+<td>Add/remove your standard emoji reactions.</td>
+</tr>
+<tr>
+<td>Embed media</td>
+<td>Upload images/GIFs or embed supported video links; enables camera/screen video together with Send messages.</td>
+</tr>
+<tr>
+<td>Manage messages</td>
+<td>Delete other people&#39;s messages in accessible channels.</td>
+</tr>
+<tr>
+<td>Manage channels</td>
+<td>Create channels and edit channel permission overrides.</td>
+</tr>
+<tr>
+<td>Manage roles</td>
+<td>Create/edit/assign roles below your own highest role.</td>
+</tr>
+<tr>
+<td>Kick members</td>
+<td>Remove a lower-ranked member from the server.</td>
+</tr>
+<tr>
+<td>Ban members</td>
+<td>Remove a lower-ranked member and block rejoining; view/manage bans.</td>
+</tr>
+<tr>
+<td>Time out members</td>
+<td>Apply timeouts and server voice mute to lower-ranked members.</td>
+</tr>
+<tr>
+<td>Manage server</td>
+<td>Edit server name, icon, color, and banner.</td>
+</tr>
+<tr>
+<td>Create invites</td>
+<td>Generate/reuse server invitation links.</td>
+</tr>
+</tbody></table>
+<p>A role manager cannot grant permissions they do not already have, create or assign an equal/higher role, change their own role assignments, or change the owner&#39;s roles. A moderator cannot target themselves, the owner, or someone with an equal/higher highest role. These rules are checked by the backend.</p>
+<p>Open a channel&#39;s menu to configure <strong>Permissions</strong>. Overrides apply to roles for the first four permissions above. Leave a choice inherited to use the existing role value. The everyone override applies first; matching custom-role overrides follow, with their aggregated allows taking precedence over their denies. The owner bypasses overrides.</p>
+<p>For a private staff channel: deny <strong>View channel</strong> for <code>@everyone</code>, then allow it for your staff role. For a read-only announcements channel: allow viewing but deny <strong>Send messages</strong> for <code>@everyone</code>, and allow sending for an announcement/staff role. Members who cannot view a channel receive no channel entry or messages from the API. Channel managers also cannot change equal/higher-role overrides or grant capabilities they lack, including by removing a denial.</p>
+<h3 id="kick-ban-and-timeout">Kick, ban, and timeout</h3>
+<p>Open a member&#39;s menu or right-click their avatar. Available actions depend on your permissions and relative role position.</p>
+<ul>
+<li><strong>Kick</strong> removes current membership and assigned roles. The person may return using a valid invitation.</li>
+<li><strong>Ban</strong> removes membership and blocks invitation rejoining. Open the server&#39;s ban list to unban; unbanning does not automatically rejoin the person. A server supports 100 active bans; unban an older entry before adding another when full.</li>
+<li><strong>Timeout</strong> accepts a duration up to 28 days and an optional reason. The person can still read allowed channels, but cannot send, react, edit/delete messages, or use server management actions until it expires. Other servers and DMs are unaffected.</li>
+<li><strong>Remove timeout</strong> restores the member&#39;s ordinary permissions immediately.</li>
+<li><strong>Server mute / Remove server mute</strong> stops/restores permission to transmit microphone and shared-screen audio in this server. The person stays in the call as a listener; camera/screen video stay governed by media permissions. Server mute persists after rejoining the call. Unmuting does not switch their microphone on automatically.</li>
+</ul>
+<p>The server header/member sidebar shows the member count. It is a membership count, not an online-presence count. Reopen the server or use its refresh control to get recent membership and role changes.</p>
+<h3 id="imagegif-uploads-videos-and-reactions">Image/GIF uploads, videos, and reactions</h3>
+<p>Use <strong>Upload image</strong> beside the composer to choose a file. Click <strong>GIF</strong> to automatically load gaming GIFs from Tenor. Type a search or choose a category; the picker waits briefly after you stop typing before requesting results. Select a GIF, add an optional caption, and send the message. Selecting a result alone does not send it. <strong>Upload a GIF</strong> opens the existing GIF file picker. You can also paste an image from the clipboard or drop a supported file into a text conversation. Each message has one attachment; remove the preview to choose another.</p>
+<p>Live search uses your existing Worker to read public Tenor search pages, with caching, short-query checks, and server-enforced limits. It makes no Firestore reads or writes and needs no Tenor key. The local demo uses the included 12-item starter gallery; signed-in live search needs the configured v5.2 Worker. The starter gallery also remains available, clearly labeled, if Tenor search is unavailable or a limit is reached. <strong>Browse more on Tenor</strong> opens Tenor’s website in another tab.</p>
+<p>Google discontinued Tenor’s public API on 30 June 2026. The new search route is an unsupported public-page integration whose format or availability can change; it does not use a secret key or a replacement official API. The Worker stops on denied, redirected, malformed, or timed-out responses rather than bypassing them. Review <a href="https://tenor.com/legal-terms">Tenor’s terms</a> before operating the feature. <a href="https://support.google.com/tenor/answer/10455265?hl=en">Official Tenor announcement</a></p>
+<p>Only the search phrase is sent to Tenor by the Worker; GambCord does not forward Firebase tokens or account IDs. Result GIFs load directly from <code>media.tenor.com</code>, which receives ordinary browser requests, including the viewer’s IP address. Sending a chosen GIF uses the normal chat-message limits and does not upload its bytes to GambCord.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Accepted input</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GIF</td>
+<td>Choose a Tenor search result or starter GIF, or upload an animated <code>.gif</code> file up to <strong>1 MiB</strong>. Animation is preserved; larger uploaded GIFs must be reduced beforehand.</td>
+</tr>
+<tr>
+<td>Static image</td>
+<td>Upload PNG, JPEG, or WebP. The browser can resize larger static sources (up to 20 MiB) toward 1 MiB and 1,920 pixels on the longest side when its image APIs support it.</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Use <strong>Video link</strong> with YouTube/Vimeo or a direct HTTPS <code>.mp4</code>/<code>.webm</code> URL. Video files are not uploaded.</td>
+</tr>
+</tbody></table>
+<p>The server checks file headers, declared MIME, bytes, and dimensions: accepted uploads are at most <strong>1 MiB</strong>, <strong>8,192 pixels on either side</strong>, and <strong>20 megapixels</strong>. Header validation is not a full image decoder or malware scanner. SVG, HTML, and other document types are rejected and image responses use fixed raster MIME types and <code>nosniff</code>.</p>
+<p>The app stores image bytes in D1 with a <strong>64 MiB total / 2,000-file ceiling</strong>, whichever comes first. Valid upload attempts are limited to <strong>20 per account and 100 across the app per UTC day</strong>. Delete or replace old image messages to free file storage; ordinary chat message placeholders remain. Unsent images expire after one hour. Each new upload reclaims up to 5 expired/archived chat files plus 5 expired or unreferenced artwork files. Chat attachments and profile/server artwork share the same storage and daily upload allowances. Files belonging to fully archived groups are reclaimed through the same bounded cleanup. There is no background garbage-collection bill or automatic unlimited storage.</p>
+<p>Members fetch image bytes through the authenticated Worker. The UI displays session-bound blob URLs and loads images near the viewport. Pending uploads are visible only to their owner; committed files require current conversation access. Media permissions, timeouts, blocks, and membership checks still apply. URLs do not contain Firebase tokens. No Firebase Storage, R2 bucket, GIF search key, or paid upload provider is required.</p>
+<p>Tenor gallery GIFs load from their public Tenor media URLs and use normal message/media permissions without consuming upload storage. Old image/GIF link messages and previously saved avatar/banner links continue to display. Profile and server editors now use upload-and-crop controls. Existing external hosts still receive browser requests for their old links; replacing the artwork with an upload removes that dependency.</p>
+<p>YouTube/Vimeo players are built from validated identifiers; arbitrary iframe/JavaScript code is rejected. Direct video sources must permit embedding. Click a message’s reaction control or right-click menu to add a standard emoji. A message supports 8 emoji types. Reaction changes share the two-second content cooldown. <a href="https://developers.google.com/youtube/player_parameters">YouTube embedded players</a></p>
+<h3 id="minecraft-voice-queue">Minecraft voice queue</h3>
+<p>Choose <strong>Minecraft queue</strong> in the navigation. Select Java, Bedrock, or either edition and join the queue. You are paired with one randomly selected compatible waiting user on this GambCord deployment, excluding blocks and recent partners. The matched card includes voice, temporary text chat, <strong>Skip</strong>, <strong>Add friend</strong>, <strong>Block</strong>, and <strong>Leave</strong>. You join voice muted; enable your microphone when ready. Exchange your Minecraft username/server details in the temporary text chat and join the game yourselves. The app does not launch Minecraft or connect to its servers.</p>
+<p>Skipping ends the old voice/text match before searching again. The other player can choose to find another partner. Adding a friend sends an ordinary request; they still need to accept. Leave/sign-out closes the queue and its active call. Browser voice still depends on network compatibility and optional TURN. The local demo can show the queue interface but cannot match real users. Follow <a href="#queue">QUEUE-SETUP.md</a> for deployment, exact limits, and testing.</p>
+<h3 id="themes-profile-effects-and-menus">Themes, profile effects, and menus</h3>
+<p>Open user settings to choose a theme preset or customize the theme&#39;s color values. Export a theme as JSON to share it, and import compatible JSON to apply one. These are validated color settings, not arbitrary CSS or script. Themes are stored in that browser; profile effects and profile/banner choices are saved to the account.</p>
+<p>Right-click messages, channel entries, server icons, or member avatars to open the relevant context menu. Visible menu buttons provide the same actions for touch devices and keyboard users. Press Escape to close a menu; dialog focus stays inside the open dialog.</p>
+<h2 id="how-quota-protection-and-fallback-work">How quota protection and fallback work</h2>
+<p>Voice, camera, and screen sharing have their own complete guide in <a href="#voice">VOICE-SETUP.md</a>. Voice rooms use the existing Worker plus SQLite Durable Objects, with media sent over WebRTC peer connections. They do not put audio/video or signaling into Firestore. Call tickets and permission renewals still share the API/D1 budgets below. Minecraft matchmaking and temporary text use a separate hibernating Durable Object, not Firestore snapshots. Queue admission, authenticated renewals, matching/block checks, and text sends reserve API/D1 work; media remains on WebRTC peer connections. The voice guide explains channel permissions, 6-person rooms, the 55-minute session limit, optional relay credentials, browser support, and live testing.</p>
+<h3 id="conversation-updates">Conversation updates</h3>
+<p>The open conversation refreshes approximately every 10 seconds while you are active and every 30 seconds while idle. Hidden tabs pause. Open <strong>Friends</strong> or the direct-message view, or choose <strong>Refresh conversations</strong> to discover a new direct conversation. Click a community again to refresh its channels and members. This release does not show unread counts or online presence.</p>
+<p>When a conversation changes, the latest page replaces older pages you previously loaded. This prevents an edited or deleted older message from lingering as current. Choose <strong>Load older messages</strong> again to reopen that history.</p>
+<h3 id="gif-search-limits">GIF search limits</h3>
+<p>Opening the GIF picker requests gaming results automatically. Typing a search waits 550 milliseconds after the last edit and requires at least two characters; an empty search uses the selected category’s default, with gaming for <strong>All GIFs</strong> and <strong>Gaming</strong>. Search phrases are limited to 80 characters and a response contains at most 24 GIFs. Repeated results can be reused from the session cache, while the Worker caches public metadata for 15 minutes and retains it for up to 24 hours as a labeled cached fallback. Edge caches are local to each Cloudflare data center; they are not a single global cache. <a href="https://developers.cloudflare.com/workers/runtime-apis/cache/">Cloudflare Cache API</a></p>
+<p>The Worker enforces 8 GIF searches/account/minute, 100/account/UTC day, and 2,000/app/UTC day. At most 500 actual Tenor page fetches are allowed across the app per UTC day. These limits use shared D1 counters and still sit inside the ordinary API/D1 safety budgets. Rejected requests still have ordinary Worker/D1 overhead. The Worker caps each upstream page at 512 KiB and six seconds, and pauses new upstream fetches for at least 60 seconds after a failure. The app does not poll for GIFs, scrape additional pages, or automatically retry in the background.</p>
+<p>GIF discovery does not spend Firestore document reads. Worker cache hits avoid another Tenor page fetch but still perform authentication and D1 rate-limit accounting. Sending a chosen result uses the same message storage, permissions, and send rate as any other message. Set <code>TENOR_SEARCH_ENABLED=&quot;false&quot;</code> and redeploy the Worker to stop new live searches while preserving the starter gallery and file uploads. The <code>TENOR_SEARCHES_PER_DAY</code> and <code>TENOR_FETCHES_PER_DAY</code> settings can lower the app-wide limits.</p>
+<h3 id="shared-data-budgets">Shared data budgets</h3>
+<p>Firebase&#39;s commonly quoted <strong>50K</strong> is <strong>50,000 document reads/day</strong> for Firestore Standard, not a universal pool of Firebase credits. Its free allowance also includes 20,000 writes/day, 20,000 deletes/day, 1 GiB of stored data, and 10 GiB of outgoing data/month. The daily quota resets around midnight Pacific time. <a href="https://firebase.google.com/docs/firestore/quotas">Firestore quota reference</a></p>
+<p>GambCord uses several protections together:</p>
+<ul>
+<li>The Worker reserves each Firestore operation against a shared database counter before making it. The defaults stop scheduling app reads at 40,000/day and writes at 15,000/day.</li>
+<li>The latest 30 messages are kept in one bounded Firestore snapshot for each channel. Reading that current snapshot costs one document read rather than 30 individual message reads.</li>
+<li>The browser polls only the selected conversation, pauses when hidden, slows down when idle, and sends its last known revision. If that revision is unchanged, the Worker avoids a Firestore read.</li>
+<li>Message sends, edits, deletes, and reaction changes share an allowance of one action per two seconds, ten per minute, and 150 per UTC day per account. Messages are at most 2,000 characters.</li>
+<li>API requests have a per-account limit of 60/minute and a shared ceiling of 20,000/day. Conservative D1 reservations also stop the app at four million estimated row reads or 80,000 estimated row writes/day. These limits help preserve Cloudflare&#39;s finite allowance.</li>
+</ul>
+<p>The usage panel shows <strong>GambCord&#39;s reservations</strong>, not an exact Firebase Console billing total. Failed attempts can remain reserved, and operations you perform outside this backend are not included. Leave headroom and use the providers&#39; dashboards to monitor actual usage.</p>
+<p>The first safety limit reached wins. For example, the D1 reservation budget can stop the app before it reaches 20,000 API requests. Those reservations include headroom for multiple database operations per request; they are deliberately conservative.</p>
+<h3 id="what-happens-when-firestore-runs-out">What happens when Firestore runs out</h3>
+<ol>
+<li>Every accepted message has already been committed to D1, along with the channel revision.</li>
+<li>If the Firestore budget is exhausted, its API returns a quota error, or it is temporarily unavailable, the Worker serves messages from D1.</li>
+<li>New messages continue to be stored in D1 while that database and the Worker remain available.</li>
+<li>A Firestore snapshot is used again only when its revision matches D1. A stale snapshot cannot overwrite the current conversation view.</li>
+</ol>
+<p>This is a working fallback for Firestore. It is not an unlimited additional free allowance, a second Firebase account, or a full disaster-recovery system. D1 stores the complete authoritative history and is required even during normal operation. Export it periodically if the conversations matter to you.</p>
+<h3 id="what-the-fallback-does-not-cover">What the fallback does not cover</h3>
+<table>
+<thead>
+<tr>
+<th>Limit or outage</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firebase Authentication/email limit</td>
+<td>New sign-ups, verification emails, resets, or sign-in can be affected; changing the message store does not fix authentication.</td>
+</tr>
+<tr>
+<td>Firestore daily quota or unavailable API</td>
+<td>D1 serves messages, subject to its own availability.</td>
+</tr>
+<tr>
+<td>Worker app-wide request budget</td>
+<td>Requests stop until the configured daily budget resets.</td>
+</tr>
+<tr>
+<td>Cloudflare Worker or D1 provider limit/outage</td>
+<td>The API cannot continue serving chat. Already loaded messages remain visible in the current tab, but new sends cannot be acknowledged.</td>
+</tr>
+<tr>
+<td>Database/storage capacity</td>
+<td>Additional data may be refused; monitor usage and export/manage history.</td>
+</tr>
+</tbody></table>
+<p>Cloudflare Workers Free currently allows 100,000 requests/day. D1 Free currently allows five million rows read/day and 100,000 rows written/day, with 500 MB per database and 5 GB total account storage. These are provider quotas, not message counts: one app operation can touch several rows, indexes, and counters. Worker/D1 daily limits reset at midnight UTC. D1 free daily limits are enforced and can stop queries when reached. <a href="https://developers.cloudflare.com/workers/platform/limits/">Workers limits</a> · <a href="https://developers.cloudflare.com/d1/platform/pricing/">D1 pricing</a> · <a href="https://developers.cloudflare.com/d1/platform/limits/">D1 limits</a> · <a href="https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/">D1 quota enforcement</a></p>
+<p>This free configuration is intended for a small community. At a ten-second active polling interval, each continuously active window makes about 360 polls/hour before other actions; idle and hidden-tab handling reduce that. Many permanently open active tabs can consume the shared request budget even when message traffic is low.</p>
+<p>The app also defaults to a total storage ceiling of 50,000 message records (<code>MAX_MESSAGES</code>). Deleted-message placeholders can still occupy records; the chat delete control is not a bulk database retention tool. Hidden reaction records on deleted messages are retained and still count toward the app-wide 100,000-reaction ceiling. Export and plan history cleanup or a larger deployment before reaching that capacity.</p>
+<h3 id="adjusting-limits-or-trying-backup-mode">Adjusting limits or trying backup mode</h3>
+<p>Worker limits live in <code>backend/wrangler.toml</code>. Frontend polling intervals live in <code>web/config.js</code>. For local deployment, run <code>npx wrangler deploy</code> from <code>backend</code> after changing backend configuration. For the GitHub Actions route, commit the change and run <strong>Deploy GambCord backend</strong>. For branch-based Pages publishing, replace the published <code>config.js</code> and wait for Pages to update. For the full-project Actions route, keep the file at <code>web/config.js</code>, commit it, and manually run <strong>Deploy GambCord website</strong>; these workflows do not run automatically on commits.</p>
+<p>To test D1 operation deliberately, set <code>FIRESTORE_ENABLED = &quot;false&quot;</code>, deploy, and send a message from the two test accounts. Restore it to <code>&quot;true&quot;</code> and deploy when finished. This disables only the Firestore message snapshot; Firebase Authentication is still used.</p>
+<p>Configuration values are clamped to the code&#39;s built-in ceilings. Raising app budgets within those ceilings does not raise Firebase or Cloudflare&#39;s provider allowances. Staying on Spark and Workers Free avoids usage-based billing for these services, but it also means reaching a provider limit can interrupt service. Do not enable a paid plan expecting these app counters to be a provider billing cap.</p>
+<h2 id="alternative-deploy-from-github-actions">Alternative: deploy from GitHub Actions</h2>
+<p>This route runs the deployment tool on GitHub&#39;s Linux runner. You can manage the setup through your browser and use it even when your computer cannot run the current Wrangler release. Complete the Firebase project, Authentication, Firestore rules, and service-account steps above first.</p>
+<h3 id="a-create-the-cloudflare-resources-in-its-dashboard">A. Create the Cloudflare resources in its dashboard</h3>
+<ol>
+<li>Sign into Cloudflare and stay on <strong>Workers Free</strong>.</li>
+<li>Open <strong>Storage &amp; Databases → D1</strong> (the dashboard grouping can vary), create a database named <strong><code>gambcord</code></strong>, and copy its database ID.</li>
+<li>Open <strong>Workers &amp; Pages</strong>, create a simple <strong>Hello World</strong> Worker, and name it <strong><code>gambcord-api</code></strong>. If asked, select your <code>workers.dev</code> subdomain. The supplied workflow will replace this placeholder with the app backend.</li>
+<li>Copy that Worker&#39;s HTTPS URL and your Cloudflare <strong>Account ID</strong> from the dashboard.</li>
+</ol>
+<p>Creating the placeholder Worker first lets the deployment token have permission to update that particular Worker. A token with only the current <strong>Editor</strong> role cannot create a new Worker; creation needs a broader Workers <strong>Admin</strong> role. <a href="https://developers.cloudflare.com/workers/authorization/workers/">Workers roles and permissions</a></p>
+<h3 id="b-configure-and-upload-the-full-project">B. Configure and upload the full project</h3>
+<ol>
+<li>Edit <code>backend/wrangler.toml</code> using step 7: use the D1 database ID, Firebase project ID, and the GitHub Pages origin. Keep the Worker name exactly the same as the placeholder you created.</li>
+<li>Edit <code>web/config.js</code> using step 9 and the copied Worker URL.</li>
+<li>Create a public GitHub repository named <code>gambcord</code>.</li>
+<li>Upload the <strong>entire extracted project&#39;s contents</strong>, including <code>web/</code>, <code>backend/</code>, <code>scripts/</code>, and <strong><code>.github/workflows/</code></strong>, to the repository root. The root should contain those folders, not another wrapper folder named <code>gambcord</code>.</li>
+<li>Make sure both <code>.github/workflows/deploy-backend.yml</code> and <code>.github/workflows/deploy-pages.yml</code> appear in GitHub. If the browser file picker skipped the hidden <code>.github</code> folder, use GitHub&#39;s <strong>Add file → Create new file</strong>, enter each complete workflow path, and copy the corresponding supplied file&#39;s text.</li>
+<li>Keep the service-account JSON and local secret files out of the repository. They are added as encrypted repository secrets in the next step.</li>
+</ol>
+<p>The full-project route keeps <code>index.html</code> inside <code>web/</code>; the supplied Pages workflow publishes that folder. Do not combine it with the root-only branch publishing instructions in step 10.</p>
+<h3 id="c-create-the-deployment-token-and-repository-secrets">C. Create the deployment token and repository secrets</h3>
+<p>In Cloudflare, open <strong>API Tokens</strong> and create a token scoped only to the account containing this app. Grant permission to update the <code>gambcord-api</code> Worker and to execute SQL against its D1 database. The current role system calls the Worker permission <strong>Editor</strong>; older token interfaces call it <strong>Account → Workers Scripts → Edit</strong>. Add <strong>Account → D1 → Edit</strong> and <strong>Account → Account Settings → Read</strong> when those entries are presented. The deployment must also be allowed to install the supplied SQLite Durable Object binding and migration. No DNS zone, R2, or KV permission is needed for this app. Restrict the Worker scope to your existing Worker when the interface offers it.</p>
+<p>Then open the GitHub repository&#39;s <strong>Settings → Secrets and variables → Actions → New repository secret</strong> and add:</p>
+<table>
+<thead>
+<tr>
+<th>Secret name</th>
+<th>Secret value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLOUDFLARE_ACCOUNT_ID</code></td>
+<td>Your Cloudflare Account ID.</td>
+</tr>
+<tr>
+<td><code>CLOUDFLARE_API_TOKEN</code></td>
+<td>The deployment token you just created.</td>
+</tr>
+<tr>
+<td><code>FIREBASE_SERVICE_ACCOUNT</code></td>
+<td>The complete contents of the downloaded Google service-account JSON file.</td>
+</tr>
+</tbody></table>
+<p>Enter these in the <strong>Secrets</strong> interface, not in a source file, issue, workflow YAML, or ordinary repository variable. The workflow passes the private Firebase credential to the Worker secret; the frontend never receives it. <a href="https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/">Cloudflare&#39;s GitHub Actions guide</a></p>
+<h3 id="d-run-the-deployments">D. Run the deployments</h3>
+<ol>
+<li>In the repository&#39;s <strong>Actions</strong> tab, enable workflows if GitHub asks.</li>
+<li>Select <strong>Deploy GambCord backend</strong> (supplied by <code>deploy-backend.yml</code>) and choose <strong>Run workflow</strong> on <code>main</code>.</li>
+<li>Wait for that run to finish successfully. It installs the pinned deployment tool, applies the supplied D1 schema, deploys the Worker, and installs the private Worker secret.</li>
+<li>Open the Worker URL followed by <code>/health</code>. It should now return the app&#39;s health JSON.</li>
+<li>In <strong>Settings → Pages</strong>, set <strong>Source</strong> to <strong>GitHub Actions</strong>.</li>
+<li>Open <strong>Actions</strong>, select <strong>Deploy GambCord website</strong> (supplied by <code>deploy-pages.yml</code>), and run it on <code>main</code>.</li>
+<li>Wait for the Pages deployment to finish, then open the published website address shown by GitHub.</li>
+<li>Complete the two-account test in step 11.</li>
+</ol>
+<p>If a workflow fails, open its failed step to read the error. Missing secrets, a mismatched D1 ID, missing token permission, or unedited placeholders must be corrected before rerunning. Do not paste secret values into workflow logs when troubleshooting.</p>
+<p>For later changes, update the corresponding source files and run the appropriate deployment workflow again. Only people you trust to deploy the backend should have permission to change its workflow or run code with these repository secrets.</p>
+<h2 id="maintenance">Maintenance</h2>
+<h3 id="make-a-private-d1-export">Make a private D1 export</h3>
+<p>From <code>backend</code>, run:</p>
+<pre><code class="language-text">npx wrangler d1 export DB --remote --output=../../gambcord-backup.sql
+</code></pre>
+<p>Keep that export private: it contains chat content and account/profile identifiers. Store it outside the website repository. The application&#39;s Firestore fallback does not replace an independent backup of D1.</p>
+<h3 id="update-the-app">Update the app</h3>
+<p>For branch-based Pages publishing, replace the published files with the changed contents of <code>web/</code>. For the full-project Actions route, retain the <code>web/</code> directory, commit your changes, and run <strong>Deploy GambCord website</strong>. For backend changes, deploy locally from the configured backend folder or run <strong>Deploy GambCord backend</strong> in Actions. Keep the existing database ID and Worker name to preserve the live database and address. Follow <code>UPGRADE.md</code> when moving from v1/v2/v3/v4 to v5.2, or <code>UPDATE-5.2.md</code> when already on v5/v5.1. Automatic Tenor search requires deploying the v5.2 backend as well as the website. Retain the existing <code>v3-voice-rooms</code> migration and append the supplied <code>v5-minecraft-queue</code> migration if it is not already present. Publish all website files, including <code>uploads.js</code>, <code>voice.js</code>, <code>effects.js</code>, <code>effects.css</code>, <code>crop.js</code>, <code>crop.css</code>, <code>queue.js</code>, <code>gifs.js</code>, <code>gifs.css</code>, and <code>tenor-gifs.js</code>.</p>
+<h3 id="credential-exposure">Credential exposure</h3>
+<p>If a service-account key is accidentally committed or published, delete/revoke that key in Google Cloud IAM, create a replacement, and upload the new Worker secret. Removing the visible file alone does not revoke the old credential or remove it from Git history.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>For recovery, confirm <code>FIREBASE_WEB_API_KEY</code> matches the public config, <code>PUBLIC_APP_URL</code> includes the right repository path and allowed origin, Email link is enabled, and your hostname is authorized. A missing email can also mean the small provider allowance was used; the response deliberately does not reveal account existence. For uploads, check size/type, channel media permissions or Manage server permission, app storage, and shared daily upload/API budgets. For a queue setup error, deploy the complete v5 Worker with the <code>MINECRAFT_QUEUE</code> binding and migration. A queue with no other compatible waiting users will keep waiting until its 10-minute search expires.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The site shows setup/demo instead of sign-in</td>
+<td>Ensure the published <code>config.js</code> has the real public Firebase values and HTTPS Worker URL. Hard-refresh after Pages finishes deploying.</td>
+</tr>
+<tr>
+<td>Blank page when opening a local file</td>
+<td>Use <code>START-PREVIEW.bat</code> or the Node preview command. <code>file://</code> is not the supported execution method.</td>
+</tr>
+<tr>
+<td>GIF search only shows the starter gallery</td>
+<td>In demo mode this is expected. For a live account, deploy the complete v5.2 Worker, preserve the correct <code>apiBaseUrl</code> and allowed origin, and keep <code>TENOR_SEARCH_ENABLED=&quot;true&quot;</code>. Read the picker status: a search limit or unavailable Tenor page can also trigger fallback. Uploading GIF files remains available.</td>
+</tr>
+<tr>
+<td>Sign-in reports an invalid API key</td>
+<td>Copy the web-app config from the correct Firebase project. Do not use the service-account key here.</td>
+</tr>
+<tr>
+<td>Sign-up is disabled or reports an operation error</td>
+<td>Enable the Email/Password sign-in provider in Firebase Authentication.</td>
+</tr>
+<tr>
+<td>Verification email does not arrive</td>
+<td>Check the email spelling, spam folder, resend cooldown, Firebase email templates, and email sending limits.</td>
+</tr>
+<tr>
+<td>The app still says the email is unverified</td>
+<td>Use the verification refresh control or sign out and in again after completing the email link.</td>
+</tr>
+<tr>
+<td>Unauthorized domain error</td>
+<td>Add the Pages hostname to Firebase authorized domains; use the hostname only. Add <code>localhost</code> separately when testing locally.</td>
+</tr>
+<tr>
+<td>“Failed to fetch” or a CORS error</td>
+<td>Check that the Worker is deployed, <code>apiBaseUrl</code> is correct, and <code>ALLOWED_ORIGINS</code> includes the exact website origin. Do not put the repository path into the origin.</td>
+</tr>
+<tr>
+<td>Missing table/database error</td>
+<td>Check the D1 binding <code>DB</code>, the correct database ID, and that <code>schema.sql</code> was executed with <code>--remote</code>.</td>
+</tr>
+<tr>
+<td>Messages work but status remains in backup mode</td>
+<td>Check <code>FIRESTORE_ENABLED</code>, project ID, default Firestore database, the service-account secret, its Datastore User IAM role, and actual Firestore quota. Backup mode may be an intentional budget decision.</td>
+</tr>
+<tr>
+<td>Rate-limit message</td>
+<td>Wait for the displayed retry period. Repeated retries do not create more capacity.</td>
+</tr>
+<tr>
+<td>Invite does not work</td>
+<td>Confirm the link is for this deployment and has not expired or reached its use limit. Create a fresh invitation if needed.</td>
+</tr>
+<tr>
+<td>A direct-message handle is not found</td>
+<td>The other user must have completed live sign-in/profile creation on this same backend. Enter their handle, not their display name or email.</td>
+</tr>
+<tr>
+<td>Everyone sees request-budget errors</td>
+<td>Check the app usage view and Cloudflare dashboards. Wait for the relevant reset or adjust usage; a Firebase fallback cannot bypass a Worker/D1 limit.</td>
+</tr>
+<tr>
+<td>GitHub Pages returns 404</td>
+<td>Confirm <code>index.html</code> is at the configured publishing root, <code>main</code> is selected, and the Pages build has completed.</td>
+</tr>
+</tbody></table>
+<h2 id="official-references">Official references</h2>
+<p>Compiled on <strong>1 December 2026</strong>; documentation and public limits checked <strong>30 November–1 December 2026</strong>. Providers can change console labels and free-tier policies; their current dashboards and documentation are authoritative.</p>
+<ul>
+<li><a href="https://firebase.google.com/docs/web/alt-setup">Firebase web setup</a></li>
+<li><a href="https://firebase.google.com/docs/auth/web/password-auth">Firebase email/password authentication</a></li>
+<li><a href="https://firebase.google.com/docs/auth/limits">Firebase Authentication limits</a></li>
+<li><a href="https://firebase.google.com/docs/auth/faq-and-troubleshooting">Firebase Authentication troubleshooting</a></li>
+<li><a href="https://firebase.google.com/docs/firestore/quotas">Firestore quotas</a></li>
+<li><a href="https://firebase.google.com/docs/firestore/use-rest-api">Firestore REST API authentication</a></li>
+<li><a href="https://firebase.google.com/docs/firestore/security/iam">Firestore IAM roles</a></li>
+<li><a href="https://developers.cloudflare.com/d1/get-started/">Cloudflare D1 getting started</a></li>
+<li><a href="https://developers.cloudflare.com/workers/configuration/secrets/">Cloudflare Worker secrets</a></li>
+<li><a href="https://developers.cloudflare.com/workers/wrangler/install-and-update/">Wrangler installation and supported operating systems</a></li>
+<li><a href="https://developers.cloudflare.com/workers/authorization/workers/">Cloudflare Worker roles and permissions</a></li>
+<li><a href="https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/">Deploy Workers with GitHub Actions</a></li>
+<li><a href="https://developers.cloudflare.com/workers/platform/limits/">Cloudflare Workers limits</a></li>
+<li><a href="https://developers.cloudflare.com/d1/platform/pricing/">Cloudflare D1 pricing</a></li>
+<li><a href="https://developers.cloudflare.com/d1/platform/limits/">Cloudflare D1 limits</a></li>
+<li><a href="https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/">D1 free daily quota enforcement</a></li>
+<li><a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Cloudflare Durable Objects pricing</a></li>
+<li><a href="https://developers.cloudflare.com/durable-objects/best-practices/websockets/">Cloudflare WebSocket hibernation</a></li>
+<li><a href="https://developers.cloudflare.com/realtime/turn/generate-credentials/">Cloudflare Realtime TURN credentials</a></li>
+<li><a href="https://developers.cloudflare.com/realtime/sfu/platform/pricing/">Cloudflare Realtime pricing</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia">Browser screen-capture requirements</a></li>
+<li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages publishing configuration</a></li>
+</ul>
+<p>GambCord is an independent, Discord-inspired gaming community project. It is not affiliated with Discord, GitHub, Google, or Cloudflare.</p>
+</section><section class="upgrade-section" id="upgrade"><h1 id="upgrade-upgrade-to-gambcord-v52">Upgrade to GambCord v5.2</h1>
+<p><strong>Already on v5.0 or v5.1?</strong> Use <a href="#update52">UPDATE-5.2.md</a>. Automatic Tenor search requires the new Worker and website; it does not require a new database migration or API key.</p>
+<p>Use this guide for DonutCord v1 or GambCord v2/v3/v4. Version 5 adds seven detailed gaming profile scenes, uploaded/cropped profile and server artwork, and a shared Minecraft matchmaking queue with temporary text and two-person voice. Version 5.2 also includes the profile-picture fix and automatic Tenor search. The database upgrade is additive: existing accounts, servers, messages, friendships, roles, and profile settings remain.</p>
+<h2 id="upgrade-1-preserve-your-settings-and-export-the-database">1. Preserve your settings and export the database</h2>
+<p>Extract the new archive into a fresh folder. Copy your real settings into the new files:</p>
+<ul>
+<li><code>web/config.js</code>: your Firebase web configuration, <code>apiBaseUrl</code>, and polling choices.</li>
+<li><code>backend/wrangler.toml</code>: the existing Worker <code>name</code>, D1 <code>database_name</code> and <code>database_id</code>, Firebase settings, allowed origins, website URL, and chosen budgets. Keep binding <code>DB</code>.</li>
+<li>Preserve <code>VOICE_ROOMS</code>, class <code>GambCordVoiceRoom</code>, and the existing <strong><code>v3-voice-rooms</code> migration tag</strong>. Keep the new v5 queue binding and migration from this release as well.</li>
+</ul>
+<p>An older deployment can keep internal names such as <code>donutcord-api</code> and database <code>donutcord</code>. Keep the same Firebase project and Worker secrets. Changing the database ID points at different data; changing the Worker name creates a different deployment.</p>
+<p>From your old configured backend directory, make a private export:</p>
+<pre><code class="language-text">npx wrangler d1 export DB --remote --output=../../gambcord-before-v5.sql
+</code></pre>
+<p>Keep the export outside the repository and Pages files. It contains private chat and account data. Cloudflare also documents a <a href="https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/export/">D1 export API</a>.</p>
+<h2 id="upgrade-2-keep-the-new-queue-binding-and-migration">2. Keep the new queue binding and migration</h2>
+<p>The supplied <code>backend/wrangler.toml</code> contains both Durable Object bindings and migrations:</p>
+<pre><code class="language-toml">[[durable_objects.bindings]]
+name = &quot;VOICE_ROOMS&quot;
+class_name = &quot;GambCordVoiceRoom&quot;
+
+[[durable_objects.bindings]]
+name = &quot;MINECRAFT_QUEUE&quot;
+class_name = &quot;GambCordMinecraftQueue&quot;
+
+[[migrations]]
+tag = &quot;v3-voice-rooms&quot;
+new_sqlite_classes = [&quot;GambCordVoiceRoom&quot;]
+
+[[migrations]]
+tag = &quot;v5-minecraft-queue&quot;
+new_sqlite_classes = [&quot;GambCordMinecraftQueue&quot;]
+</code></pre>
+<p>Under the existing <code>[vars]</code> section, keep:</p>
+<pre><code class="language-toml">VOICE_ENABLED = &quot;true&quot;
+MINECRAFT_QUEUE_ENABLED = &quot;true&quot;
+UPLOAD_TOTAL_BYTES = &quot;67108864&quot;
+</code></pre>
+<p>Use the new release&#39;s complete configuration and restore your real values. Do not paste duplicate tables or a second <code>[vars]</code> section into your file. Keep an already-applied migration unchanged; the new v5 tag appends the queue class. Wrangler creates its SQLite namespace on deployment. No new Firebase collection, Firebase Storage bucket, separate matchmaking service, or extra Worker is needed.</p>
+<h2 id="upgrade-3-if-upgrading-from-before-v4">3. If upgrading from before v4</h2>
+<p>Retain these v4 settings, which are already present in this release&#39;s template:</p>
+<pre><code class="language-toml">FIREBASE_WEB_API_KEY = &quot;YOUR_EXISTING_PUBLIC_FIREBASE_WEB_API_KEY&quot;
+PUBLIC_APP_URL = &quot;https://YOURNAME.github.io/YOUR_EXISTING_REPOSITORY/&quot;
+</code></pre>
+<p>Use the same public <code>apiKey</code> as <code>web/config.js</code>. <code>PUBLIC_APP_URL</code> includes the repository path and trailing slash, with no query or fragment. Its origin must appear in <code>ALLOWED_ORIGINS</code>. An existing <code>/donutcord/</code> repository path is fine.</p>
+<p>In Firebase Authentication, keep <strong>Email/Password</strong> enabled and enable <strong>Email link (passwordless sign-in)</strong> for verified username recovery. Keep the Pages hostname authorized. Configure the password policy for new passwords at 8–128 characters. Existing shorter-password sign-ins remain supported by the UI; review <a href="https://firebase.google.com/docs/auth/web/password-auth">Firebase password-policy guidance</a> when changing an existing project&#39;s policy.</p>
+<p>Existing users become eligible for username-recovery email after one verified sign-in through v4 or newer, which indexes a hash of their email. They can always sign in with email/password and see their own username. Firebase Spark&#39;s email-link allowance is small; GambCord&#39;s gateway allows at most four username-recovery links per UTC day. <a href="https://firebase.google.com/docs/auth/limits">Firebase Auth limits</a></p>
+<h2 id="upgrade-4-apply-the-schema-and-deploy-the-backend-first">4. Apply the schema and deploy the backend first</h2>
+<p>From the new configured <code>gambcord/backend</code> folder:</p>
+<pre><code class="language-text">npm install
+npx wrangler login
+npx wrangler d1 execute DB --remote --file=schema.sql
+npx wrangler deploy
+</code></pre>
+<p>The schema creates missing tables/indexes/triggers and default records. It does not empty existing tables. Run the complete supplied schema, including the new artwork tables, even if v4 is already deployed. New effect choices live alongside the old profile table so its existing constraints do not need rebuilding.</p>
+<p>The same Worker retains <code>FIREBASE_SERVICE_ACCOUNT</code> and optional TURN secrets. The v3 voice namespace is preserved; the v5 migration adds the Minecraft queue namespace. For the GitHub Actions route, update the complete project/configuration, retain repository secrets, run <strong>Deploy GambCord backend</strong>, then <strong>Deploy GambCord website</strong>.</p>
+<h2 id="upgrade-5-publish-the-complete-website">5. Publish the complete website</h2>
+<p>For branch-based Pages, replace the published files with the complete <strong>contents of <code>web/</code></strong>, preserving your real <code>config.js</code>. Include the new <code>effects.js</code>, <code>effects.css</code>, <code>crop.js</code>, <code>crop.css</code>, <code>queue.js</code>, <code>gifs.js</code>, <code>gifs.css</code>, and <code>tenor-gifs.js</code>, plus the updated <code>app.js</code>, <code>styles.css</code>, <code>index.html</code>, <code>voice.js</code>, and <code>uploads.js</code>. For the full-project Actions route, keep the <code>web/</code> folder and run the Pages workflow.</p>
+<p>After deployment, leave old calls, hard-refresh the website, and sign in. Voice remains protocol 4; v3 clients need the newer website. Publishing only the frontend does not install artwork storage or the Minecraft queue.</p>
+<p>Existing avatars/banners using URLs continue to display. Edit profile or server settings to replace them with uploaded and cropped files. Legacy Glow, Sparkle, and Orbit effects map to the new Neon District, High Score, and Ringworld scenes. No external game artwork downloads or additional theme configuration are required.</p>
+<h2 id="upgrade-6-check-the-update-with-two-accounts">6. Check the update with two accounts</h2>
+<ol>
+<li>Confirm existing history, roles, memberships, handles, and friend relationships.</li>
+<li>Open <strong>User settings → Edit profile</strong>. Upload a profile picture and profile banner, adjust the crop, choose a gaming scene, and <strong>Save profile</strong>. Verify the result from the second account in a compact click-off profile.</li>
+<li>Open <strong>Server settings → Overview</strong>. Upload/crop a server icon and banner, then <strong>Save server</strong>. Confirm a normal member cannot change them and someone outside the server cannot fetch the uploaded server artwork.</li>
+<li>Open <strong>Minecraft queue</strong> on both accounts. Choose compatible editions and <strong>Find a player</strong>. Confirm a two-person match, temporary text, and a voice room joined muted. Enable microphones and check real audio on two devices.</li>
+<li>Select <strong>Skip &amp; find next</strong>. The old voice/text match must end. The other account can search again; recent-partner avoidance means a third eligible account is useful for this test. Check <strong>Add friend</strong>, <strong>Block player</strong>, and <strong>Leave queue</strong> as described in <a href="#queue">QUEUE-SETUP.md</a>.</li>
+<li>Check chat image/GIF uploads, group membership, blocking, password/username recovery, roles, timeout, kick, ban, and server voice mute. Avoid repeating email-link tests unnecessarily because the provider allowance is small.</li>
+<li>Click <strong>GIF</strong> in a text conversation. Confirm gaming results load automatically, then search for another subject, choose a GIF, and send it with a caption. If the picker shows the starter gallery instead, check the v5.2 Worker deployment and the search status described in <a href="#update52">UPDATE-5.2.md</a>.</li>
+<li>Temporarily set <code>FIRESTORE_ENABLED=&quot;false&quot;</code>, redeploy, and confirm text/image history works in D1 fallback mode. Restore it afterward. This checks message fallback, not a Firebase Authentication or D1 outage.</li>
+</ol>
+<p>Follow the <a href="#voice-8-live-acceptance-checklist">live voice checklist</a> for camera, screen share, autoplay, network compatibility, and optional relay behavior.</p>
+<h2 id="upgrade-operational-limits">Operational limits</h2>
+<p>Chat images/GIFs and uploaded artwork share 1 MiB/file, 64 MiB/app, 2,000 files, and 20 upload attempts/account plus 100/app per UTC day. <code>UPLOAD_TOTAL_BYTES</code> can lower the byte ceiling. Replacing/removing committed artwork frees an unreferenced old file; unused uploads expire after an hour and are reclaimed in bounded batches on later uploads. There is no Firebase Storage or R2 dependency.</p>
+<p>The queue defaults to 64 connected users, 256 distinct participants per UTC day, 500 matches/day, and 30 search actions/user/day with a five-second interval. A search lasts at most 10 minutes; the session lasts at most 55 minutes. Queue text is limited to 500 characters, two seconds between sends, 10/minute, 150/user/day, and 3,000/app/day. The existing API/D1 budgets can pause work before any of those limits is reached.</p>
+<p>Use <code>MINECRAFT_QUEUE_ENABLED=&quot;false&quot;</code> to stop new queue entry; existing sessions lose authorization on their next renewal or expire within their leases. Use <code>VOICE_ENABLED=&quot;false&quot;</code> to pause calls. The queue&#39;s media still uses the existing WebRTC/STUN configuration and optional TURN. These are finite free allowances, not an unlimited service or a secondary provider for live calls.</p>
+</section><section class="upgrade-section" id="voice"><h1 id="voice-gambcord-v5-voice-camera-and-screen-sharing">GambCord v5 voice, camera, and screen sharing</h1>
+<p>Server voice uses dedicated <strong>Voice channels</strong>: click one to join. One-to-one DMs and friend groups have a <strong>Call</strong> button. Calls stay in a compact dock while you browse text conversations. You can mute your microphone, deafen incoming audio, turn your camera on/off, share a screen, and leave independently of the text chat.</p>
+<p>Minecraft queue matches also use two-person voice rooms. Choose <strong>Minecraft queue</strong> in navigation to find a compatible waiting player; the match joins voice muted and includes temporary text, skip, friend, and block controls. See <a href="#queue">QUEUE-SETUP.md</a>.</p>
+<p>The frontend remains a static GitHub Pages website. Voice adds a Cloudflare SQLite Durable Object to the existing Worker. It exchanges WebRTC connection information over WebSockets; the browsers send microphone audio, screen video/audio, and camera video over peer connections. Firebase still handles account sign-in, and D1 still checks membership and permissions.</p>
+<h2 id="voice-1-enable-voice-on-a-new-installation">1. Enable voice on a new installation</h2>
+<p>Follow <a href="#setup">SETUP.md</a> for Firebase, D1, the Worker, and GitHub Pages. Keep the complete <code>backend/wrangler.toml</code> supplied in this release, including its <code>VOICE_ROOMS</code> and <code>MINECRAFT_QUEUE</code> Durable Object bindings and both <code>new_sqlite_classes</code> migrations. Deploy the backend before publishing the new frontend.</p>
+<p>Wrangler creates the SQLite Durable Object namespace during deployment. Do not create a separate Worker for signaling, change the D1 database, add a Firebase collection for calls, or place private voice credentials in <code>web/config.js</code>. The frontend uses the same <code>apiBaseUrl</code> as text chat.</p>
+<p>The free default uses Cloudflare&#39;s public STUN service. No TURN API key, SMTP provider, Firebase billing upgrade, or media storage bucket is required for this default configuration.</p>
+<p>Cloudflare supports SQLite Durable Objects on Workers Free. Its published free compute allowances are 100,000 requests and 13,000 GB-seconds per day, with separate storage allowances. This app uses hibernating WebSockets so idle signaling connections do not continuously keep an object running. These are shared account allowances, not a promise of unlimited calls. <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects pricing</a> · <a href="https://developers.cloudflare.com/durable-objects/best-practices/websockets/">WebSocket hibernation</a></p>
+<h2 id="voice-2-upgrade-an-existing-gambcord-installation">2. Upgrade an existing GambCord installation</h2>
+<p>Use <a href="#upgrade">UPGRADE.md</a>. Copy your real settings into the new release&#39;s config files, then deploy the new backend and website. <strong>Uploading only <code>web/</code> does not install the voice backend.</strong></p>
+<p>For terminal deployment, run from your configured <code>gambcord/backend</code> folder:</p>
+<pre><code class="language-text">npm install
+npx wrangler login
+npx wrangler d1 execute DB --remote --file=schema.sql
+npx wrangler deploy
+</code></pre>
+<p>For the supplied GitHub Actions route, commit the complete updated project, run <strong>Deploy GambCord backend</strong>, then run <strong>Deploy GambCord website</strong>. The backend workflow applies the D1 schema and deploys the Durable Object migration from <code>wrangler.toml</code>.</p>
+<p>Keep the existing Worker name, D1 database ID, Firebase project, origins, and Firebase secret. Preserve the migration entry after deployment; future Durable Object migrations must append a new tag rather than rewriting a migration that already ran.</p>
+<h2 id="voice-3-start-a-call">3. Start a call</h2>
+<ol>
+<li>Sign into the deployed site with a verified email account.</li>
+<li>In a server, choose <strong>+ beside Voice channels</strong> (or <strong>Create channel → Voice</strong>) if no voice channel exists. Click the dedicated voice channel to join. In a DM or friend group, open the conversation and click <strong>Call</strong>. Existing text channels remain text channels and do not start calls.</li>
+<li>You join <strong>muted</strong>. Choose <strong>Turn on microphone</strong> when you want to speak, then allow the browser&#39;s microphone request. If permission is unavailable or denied, you remain connected as a listener and can try the microphone again after fixing the permission.</li>
+<li>Ask the other person to click the same voice channel, or choose <strong>Call</strong> in that DM/group. Voice does not automatically ring other users or join them without a click.</li>
+<li>Use the call dock to mute, deafen, open the call stage, or leave. Browsing another text conversation does not automatically move the active call.</li>
+<li>If the browser blocks automatic sound, choose the visible <strong>Enable audio</strong> control. This supplies the browser gesture needed to play incoming audio.</li>
+</ol>
+<p>Use headphones when testing two accounts on nearby devices; otherwise the devices can pick up each other&#39;s speakers. A participant&#39;s connection state describes this call only. GambCord does not infer that everyone in a server is currently online.</p>
+<p>The local demo does not connect calls. It shows the voice interface and explains that a configured backend and real signed-in accounts are needed.</p>
+<h2 id="voice-4-use-a-camera-and-share-a-screen">4. Use a camera and share a screen</h2>
+<p>Join a call, then choose <strong>Camera</strong> to request camera access. It starts only after your click and browser permission. Use the same control to turn it off. The local preview is muted and mirrored; remote participants get the ordinary camera image. Denying camera access leaves the rest of the call usable. Camera and screen sharing are independent and may run together.</p>
+<p>For a screen share, click the screen-share control. The browser will ask you to choose an available screen, window, or tab. The other participants see the selected source in the shared-screen stage. Use <strong>Stop sharing</strong>, the browser&#39;s own stop control, or <strong>Leave</strong> to end capture.</p>
+<p>GambCord requests a modest 720p / 15 fps screen stream and caps the sender&#39;s target video bandwidth at about 1.2 Mbps per peer. Actual capture size, frame rate, and encoding depend on browser support. A mesh room sends a separate stream to each other participant, so screen sharing to five people needs more upload bandwidth than sharing to one.</p>
+<p>Capture audio is included only when the browser provides an audio track for the chosen source. System sound and window sound are not available on every browser or operating system. Desktop browsers generally offer more screen-capture options than mobile browsers.</p>
+<p>Screen capture requires HTTPS or an eligible local development context, a direct user action, and a fresh browser permission prompt each time. It cannot start silently or bypass the browser picker. <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia">Browser screen-capture requirements</a></p>
+<p>Camera capture requests a modest 720p, 15 fps stream. Actual resolution depends on the device/browser. Turning off the camera, leaving, signing out, or losing camera permission stops its tracks. GambCord does not record calls. <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia">Camera permission requirements</a></p>
+<h2 id="voice-5-permissions-and-moderation">5. Permissions and moderation</h2>
+<p>Voice uses the existing channel permissions, so there is no new role-bit migration:</p>
+<table>
+<thead>
+<tr>
+<th>Existing permission or condition</th>
+<th>Voice behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View channel</td>
+<td>Required to join or listen.</td>
+</tr>
+<tr>
+<td>Send messages</td>
+<td>Required to transmit microphone audio. Without it, the room is listen-only.</td>
+</tr>
+<tr>
+<td>Send messages and Embed links</td>
+<td>Both required for camera or screen video. Screen-capture audio also needs current permission to speak.</td>
+</tr>
+<tr>
+<td>Server voice mute</td>
+<td>Disables microphone and screen-capture audio in this server. Keeps listening and permitted camera/screen video available.</td>
+</tr>
+<tr>
+<td>Time out members</td>
+<td>Allows server voice mute/unmute for lower-ranked members, subject to the usual moderation hierarchy.</td>
+</tr>
+<tr>
+<td>Active server timeout</td>
+<td>Cannot join that server&#39;s voice rooms; an active call is disconnected.</td>
+</tr>
+<tr>
+<td>Kicked or banned from the server</td>
+<td>Loses access to that server&#39;s voice rooms.</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>Has the same full channel access as elsewhere in the app.</td>
+</tr>
+<tr>
+<td>Direct conversation membership</td>
+<td>Only its two participants can call. Either-direction blocking denies the call. Server timeouts do not prohibit unrelated DMs.</td>
+</tr>
+<tr>
+<td>Group membership</td>
+<td>Only current members may call; 6 simultaneous participants even though text groups support 10 members. Removal/leave revokes call access.</td>
+</tr>
+<tr>
+<td>Blocking in a shared call</td>
+<td>The blocked pair does not exchange peer signals/media in the standard client. Both may still share the room with other people.</td>
+</tr>
+</tbody></table>
+<p>To server-mute someone, use their server member/profile menu or call participant menu and choose <strong>Server mute</strong>. The action is separate from your personal microphone mute. It persists after rejoining the call until a permitted moderator removes it. You cannot target yourself, the owner, or an equal/higher-ranked member. Removing the mute allows the target to enable their microphone; it never enables capture automatically. If a screen share was active during the mute, stop and restart sharing to request screen audio again.</p>
+<p>The Worker verifies the Firebase account, current membership, block state, server mute, timeout state, and permissions before issuing a call ticket. Tickets are single use and expire after 30 seconds. A browser receives only a short-lived ticket for the WebSocket URL, never a Firebase sign-in token in that URL.</p>
+<p>Calls renew their access every 45 seconds. A lease expires after at most 90 seconds without renewal. Moderation and permission changes notify the relevant signaling object so existing access can be revoked promptly; if that notification cannot be delivered, the lease bounds the remaining session. A failed permission renewal closes the standard client and stops its media tracks. Call access cannot bypass the app&#39;s D1 or API quota limits.</p>
+<p>Server-provided peer permissions also control which received microphone, shared-screen audio/video, and camera tracks the standard client plays. A server mute updates sender and receiver permissions without dropping the listener from the room. WebRTC is peer-to-peer: the signaling service does not inspect media, and GambCord is not a centrally managed media server that can control modified clients after they exchange contact information. As with any call, a recipient can use other software to record what they receive.</p>
+<h2 id="voice-6-optional-turn-relay-for-restrictive-networks">6. Optional TURN relay for restrictive networks</h2>
+<p>STUN helps browsers discover how to make a direct connection. Some school, office, mobile, or carrier networks require a TURN relay. Without one, a call can show a failed connection even when messaging and sign-in work. <a href="https://developers.cloudflare.com/realtime/turn/faq/">Cloudflare STUN and TURN FAQ</a></p>
+<p>The default configuration does not enable a paid relay. To add Cloudflare Realtime TURN:</p>
+<ol>
+<li>Open Cloudflare&#39;s <strong>Realtime → TURN</strong> area and create a TURN key. Dashboard navigation can vary; use the <a href="https://developers.cloudflare.com/realtime/turn/generate-credentials/">official credential guide</a> if necessary.</li>
+<li>Copy the <strong>TURN key ID</strong> and its <strong>TURN API token</strong>. This token is separate from the Cloudflare deployment token used by GitHub Actions.</li>
+<li>Open your existing Worker&#39;s <strong>Settings → Variables and Secrets</strong> and create two encrypted secrets named <code>TURN_KEY_ID</code> and <code>TURN_API_TOKEN</code>. Enter the corresponding values and deploy the change.</li>
+<li>Alternatively, from the configured <code>backend</code> directory, use the commands below and paste each value at its private prompt.</li>
+<li>Leave and rejoin any existing call. Newly issued tickets now include time-limited relay credentials when the TURN service succeeds.</li>
+</ol>
+<pre><code class="language-text">npx wrangler secret put TURN_KEY_ID
+npx wrangler secret put TURN_API_TOKEN
+</code></pre>
+<p>Do not put either secret in GitHub source, <code>wrangler.toml</code>, <code>web/config.js</code>, or a message. The backend exchanges these secrets for temporary credentials that the browser can use. Returned browser credentials last one hour; the app ends an individual call session after 55 minutes so credentials are not silently used beyond that intended lifetime. Rejoin to start a fresh session.</p>
+<p>Cloudflare currently includes <strong>1,000 GB of monthly egress shared by Realtime SFU and TURN</strong>, then charges <strong>$0.05 per GB</strong> beyond that allowance. This is separate from Workers, D1, and Durable Objects quotas. GambCord does not have an authoritative TURN billing meter or a hard account-wide relay spending cap. Review the provider&#39;s billing settings and usage if you enable TURN. Leave TURN unconfigured if you want the default without this optional usage-based service. <a href="https://developers.cloudflare.com/realtime/sfu/platform/pricing/">Realtime pricing</a></p>
+<p>The app does not force relay mode; browsers can use a direct path when one works. Removing the TURN secrets affects newly issued credentials, and existing temporary credentials can remain valid until they expire. Use Cloudflare&#39;s revoke controls if a credential must be invalidated sooner.</p>
+<h2 id="voice-7-free-tier-protections-and-practical-limits">7. Free-tier protections and practical limits</h2>
+<table>
+<thead>
+<tr>
+<th>Protection</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Room size</td>
+<td>Up to 6 participants in a dedicated server voice channel or group call; 2 in a DM or Minecraft match.</td>
+</tr>
+<tr>
+<td>Session duration</td>
+<td>55 minutes, then leave and rejoin.</td>
+</tr>
+<tr>
+<td>Access ticket</td>
+<td>Single use, expires in 30 seconds, bound to a user and channel.</td>
+</tr>
+<tr>
+<td>Ongoing access</td>
+<td>Renews every 45 seconds; expires within 90 seconds without renewal.</td>
+</tr>
+<tr>
+<td>Signaling</td>
+<td>Bounded messages, batched ICE candidates, per-connection message limits, and room/server limits.</td>
+</tr>
+<tr>
+<td>Audio/video</td>
+<td>Peer streams; no Firestore document writes or D1 storage of media.</td>
+</tr>
+<tr>
+<td>Microphone, camera, and screen cleanup</td>
+<td>Leaving, signing out, a failed join, or loss of access stops local capture and closes peer connections.</td>
+</tr>
+<tr>
+<td>Request budgets</td>
+<td>Ticket/lease requests share the existing API and conservative D1 reservations.</td>
+</tr>
+</tbody></table>
+<p>One participant renewing every 45 seconds uses approximately 80 voice lease requests per hour, before chat polling and other actions. An active Minecraft queue also renews its queue lease, so a matched participant can use approximately 160 combined lease requests per hour. Those renewals and their authorization checks share the app’s conservative budgets. The client does not continually retry failed calls or reconnect after an intentional moderation disconnect. This helps keep the free deployment suitable for occasional small-group calls.</p>
+<p>The Firestore read/write safety limits and automatic D1 message fallback are retained. <strong>Audio and video do not use the Firestore 50,000-read daily allowance.</strong> They do use the participants&#39; network bandwidth, the signaling service, and optional TURN egress. If the Worker, D1, Durable Objects, authentication, or network connection becomes unavailable, voice can stop even while cached messages remain visible. There is no secondary live-call provider in this release.</p>
+<h2 id="voice-8-live-acceptance-checklist">8. Live acceptance checklist</h2>
+<p>Run this after deploying with two verified test accounts. Automated tests in the archive cover the signaling protocol, authorization, lifecycle, and UI logic; they do not replace microphone, browser capture, or real-network testing.</p>
+<ol>
+<li>Create and join the same dedicated voice channel from two separate browser profiles or devices. Confirm both participants appear and both microphones can be heard.</li>
+<li>Mute one account and confirm its microphone stops arriving at the other. Deafen and confirm incoming sound stops; restore the control and check audio again.</li>
+<li>Share a window or tab. Confirm the other participant can see it. If the browser offers tab/system audio, test it separately from the microphone.</li>
+<li>Start both camera and screen sharing. Check separate camera and screen tiles. Stop one and confirm the other stays active. Stop sharing from the browser’s native capture indicator and check that voice/camera remain connected.</li>
+<li>Browse another text channel while connected. Confirm the dock still identifies the actual call room.</li>
+<li>Deny microphone permission in a fresh browser profile. Confirm the app explains the problem and supports listening without silently requesting more permissions.</li>
+<li>Apply a timeout, kick, ban, or loss of channel access to the other account. Confirm the call is disconnected and a fresh join is rejected.</li>
+<li>Server-mute the other account while it has microphone, screen audio, screen video, and camera active. Confirm both outgoing audio tracks stop while camera/screen video continue. Rejoin and confirm the mute persists. Remove it, then let the user explicitly enable the mic.</li>
+<li>Make a voice channel read-only for a member. Confirm the member can listen but cannot use microphone, camera, or screen share. Restore permissions.</li>
+<li>Start a DM call, then block the other account; it should disconnect. Test a group call and remove a member; that member should lose access. In a shared server/group call, blocking should stop only the pair’s peer connection.</li>
+<li>Try the two devices on different networks. If direct calls fail, configure TURN and repeat. Verify the optional relay usage in Cloudflare&#39;s dashboard.</li>
+<li>Leave or sign out. Confirm the browser&#39;s microphone/capture indicators turn off and the peer disappears from the other account.</li>
+<li>Disable Firestore snapshots temporarily using the documented backup test. Confirm text chat falls back to D1 and the independent voice transport can still connect while its own dependencies are healthy.</li>
+</ol>
+<h2 id="voice-troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Voice is unavailable in the local demo</td>
+<td>Use the deployed configured app with real accounts. Demo conversations are local samples.</td>
+</tr>
+<tr>
+<td>Voice setup error after a frontend upgrade</td>
+<td>Deploy the v5 Worker, including the <code>VOICE_ROOMS</code> binding and SQLite migration.</td>
+</tr>
+<tr>
+<td>WebSocket cannot connect</td>
+<td>Confirm the API URL, HTTPS/WSS, exact allowed origin, deployment, and browser/network WebSocket access. Rejoin to get a fresh ticket.</td>
+</tr>
+<tr>
+<td>Someone can listen but cannot speak/share</td>
+<td>Check effective channel permissions, server mute, and timeout status.</td>
+</tr>
+<tr>
+<td>Microphone was denied</td>
+<td>Allow microphone access for the site in browser settings, check OS microphone privacy settings, and enable the mic again.</td>
+</tr>
+<tr>
+<td>Participants are connected but silent</td>
+<td>Check mute/deafen, system output, microphone choice in browser settings, and the <strong>Enable audio</strong> control.</td>
+</tr>
+<tr>
+<td>Connection fails on some networks</td>
+<td>Test with TURN configured, and verify the TURN secrets are the key&#39;s ID and API token.</td>
+</tr>
+<tr>
+<td>Camera was denied or unavailable</td>
+<td>Allow camera access in browser/OS settings and retry Camera. Verify the site is HTTPS and the hardware is available.</td>
+</tr>
+<tr>
+<td>Old client / upgrade required</td>
+<td>Publish the complete v5 website, including <code>app.js</code>, <code>voice.js</code>, and <code>queue.js</code>, then leave and hard-refresh. Protocol 4 adds a camera slot; v3 call clients are incompatible.</td>
+</tr>
+<tr>
+<td>Screen button is unavailable</td>
+<td>Use an HTTPS page and a browser with <code>getDisplayMedia</code>; mobile capture support varies.</td>
+</tr>
+<tr>
+<td>Screen video works but game/system sound does not</td>
+<td>The browser must supply capture audio for the selected source. Try a supported tab with its audio checkbox, or use microphone audio.</td>
+</tr>
+<tr>
+<td>Call disconnects when the laptop sleeps or the phone locks</td>
+<td>Background throttling or network suspension can prevent lease renewal. Rejoin after returning.</td>
+</tr>
+<tr>
+<td>Call stops around 55 minutes</td>
+<td>This release&#39;s bounded session has ended; rejoin for fresh access and relay credentials.</td>
+</tr>
+<tr>
+<td>Call fails during a quota pause</td>
+<td>Wait for the shown retry/reset. Firestore fallback cannot bypass D1, Worker, or signaling limits.</td>
+</tr>
+</tbody></table>
+<p>Provider and browser documentation checked on <strong>1 December 2026</strong>.</p>
+</section><section class="upgrade-section" id="queue"><h1 id="queue-gambcord-v5-minecraft-queue">GambCord v5 Minecraft queue</h1>
+<p>The Minecraft queue finds one random compatible player among people currently waiting on <strong>your GambCord website</strong>. It gives the pair a browser voice call and temporary text chat, with profile, friend, skip, block, and leave controls. It does not connect different GambCord deployments, launch Minecraft, create a Minecraft server, or verify a Minecraft account. Exchange game names and server/join details in chat, then join the game yourselves.</p>
+<h2 id="queue-1-deploy-the-queue-backend">1. Deploy the queue backend</h2>
+<p>Follow <a href="#setup">SETUP.md</a> for a new installation or <a href="#upgrade">UPGRADE.md</a> for an existing one. Deploy the complete v5 Worker and schema before publishing the complete <code>web/</code> directory.</p>
+<p>The supplied Worker configuration includes this additional binding and migration:</p>
+<pre><code class="language-toml">[[durable_objects.bindings]]
+name = &quot;MINECRAFT_QUEUE&quot;
+class_name = &quot;GambCordMinecraftQueue&quot;
+
+[[migrations]]
+tag = &quot;v5-minecraft-queue&quot;
+new_sqlite_classes = [&quot;GambCordMinecraftQueue&quot;]
+</code></pre>
+<p>Keep the existing <code>VOICE_ROOMS</code> binding and <code>v3-voice-rooms</code> migration. In the existing <code>[vars]</code> section, keep <code>MINECRAFT_QUEUE_ENABLED=&quot;true&quot;</code> and <code>VOICE_ENABLED=&quot;true&quot;</code>. Preserve the same Worker URL, D1 database, Firebase project, origins, and secrets.</p>
+<p>Cloudflare supports SQLite-backed Durable Objects on Workers Free. GambCord uses hibernating WebSockets for matchmaking and signaling. Free request, duration, and storage limits still apply across the account. <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects pricing</a> · <a href="https://developers.cloudflare.com/durable-objects/best-practices/websockets/">WebSocket hibernation</a></p>
+<p>No new Firebase Storage bucket, Firestore collection, external matchmaking subscription, Minecraft plugin, or mod is required. Both players need verified GambCord accounts and access to this deployment. A separate Minecraft installation/server is used for the game itself.</p>
+<h2 id="queue-2-find-a-player">2. Find a player</h2>
+<ol>
+<li>Sign in and choose <strong>Minecraft queue</strong> in the rail, sidebar, or Friends page.</li>
+<li>Select <strong>Java Edition</strong>, <strong>Bedrock Edition</strong>, or <strong>Either edition</strong>.</li>
+<li>Choose <strong>Find a player</strong>. If someone compatible is already waiting, the backend selects an eligible player at random. Otherwise, stay on the waiting screen until another player joins.</li>
+<li>When matched, the card shows the other player&#39;s GambCord profile and opens a two-person voice session <strong>muted</strong>. Enable your microphone when ready and allow the browser permission. Incoming audio may require the visible <strong>Enable audio</strong> button.</li>
+<li>Use the match&#39;s text chat to exchange your Minecraft name and server details. Edition preferences help pair people; they do not make Java and Bedrock servers automatically compatible.</li>
+</ol>
+<p>The queue excludes yourself, blocked accounts in either direction, unavailable accounts, and up to three recent partners from the current queue session. A person can have only one active queue connection. Multiple tabs cannot create extra simultaneous matches for the same account.</p>
+<p>There is no invented global online count. The backend&#39;s waiting count describes this queue at that point in time. If nobody compatible is waiting, the app waits; the local demo cannot produce a real match.</p>
+<h2 id="queue-3-during-a-match">3. During a match</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View profile</td>
+<td>Open the same compact, click-off profile used elsewhere.</td>
+</tr>
+<tr>
+<td>Add friend</td>
+<td>Send an ordinary GambCord friend request. The other person must accept; matching alone never adds a friend.</td>
+</tr>
+<tr>
+<td>Skip &amp; find next</td>
+<td>End this pair&#39;s text and voice, stop local media, then start a new search subject to the five-second/daily limits. The old partner is told the match ended and can choose to search again.</td>
+</tr>
+<tr>
+<td>Block player</td>
+<td>Save the ordinary account block, end the current match, and exclude the blocked pair from future matches. Blocking also removes a friendship/request and applies existing direct-contact restrictions.</td>
+</tr>
+<tr>
+<td>Leave voice</td>
+<td>Stop the media call while keeping the current match&#39;s text chat available.</td>
+</tr>
+<tr>
+<td>Leave queue</td>
+<td>End the current match/search and its voice session.</td>
+</tr>
+</tbody></table>
+<p>The call dock provides microphone, deafen, camera, and screen controls through the existing voice system. Camera and screen capture require their own explicit actions. A new match starts muted. Browsing another conversation keeps the queue reachable through navigation; signing out leaves it and stops capture.</p>
+<h2 id="queue-4-temporary-text-and-access">4. Temporary text and access</h2>
+<p>Queue text is delivered to the active pair over its authenticated WebSocket. It is not saved as permanent D1/Firestore message history and no DM is created automatically. The client keeps a bounded live transcript and clears it when the match ends. Add each other as friends and use a normal DM if you want a continuing conversation/history. A recipient can still copy or capture messages; temporary storage is not a guarantee that another person cannot keep them.</p>
+<p>The backend checks blocks/account status before matching, authorizing voice, and sending queue text. A match ID binds text and skip actions to their intended pair, so late commands cannot send text into a different match. Skip/block/leave invalidate the old voice room. If immediate invalidation fails, the UI closes its local call and server access is bounded by the existing lease expiry of at most 90 seconds.</p>
+<p>Queue admission uses a verified Firebase token to obtain a single-use, 30-second WebSocket ticket. Firebase tokens are sent in authorization headers rather than WebSocket URLs. The brief one-use queue ticket is used for the socket handshake. Both queue and voice permissions renew every 45 seconds and expire within 90 seconds without renewal. Network loss, a sleeping device, or a closed tab can end a match; reconnect intentionally when ready.</p>
+<h2 id="queue-5-quota-safeguards">5. Quota safeguards</h2>
+<table>
+<thead>
+<tr>
+<th>Queue limit</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Connected accounts</td>
+<td>64 at once, including waiting and matched users</td>
+</tr>
+<tr>
+<td>Outstanding connection tickets</td>
+<td>32; each lasts 30 seconds and can be used once</td>
+</tr>
+<tr>
+<td>Distinct participating accounts</td>
+<td>256 per UTC day</td>
+</tr>
+<tr>
+<td>Matches across this deployment</td>
+<td>500 per UTC day</td>
+</tr>
+<tr>
+<td>Opening a queue session</td>
+<td>3-second interval, 30 tickets/account/day</td>
+</tr>
+<tr>
+<td>Search actions</td>
+<td>5-second interval, 30/account/day</td>
+</tr>
+<tr>
+<td>Single search</td>
+<td>Up to 10 minutes</td>
+</tr>
+<tr>
+<td>Queue session</td>
+<td>Up to 55 minutes, then join again</td>
+</tr>
+<tr>
+<td>Match text</td>
+<td>500 characters/message; 2-second interval; 10/minute; 150/account/day; 3,000/app/day</td>
+</tr>
+<tr>
+<td>Socket packets</td>
+<td>Up to 4 KiB; 20/10 seconds and 60/minute per connection</td>
+</tr>
+</tbody></table>
+<p>These are ceilings, not promised capacity. Admission/renewals and the D1 work needed for matching, voice authorization, and block checks share the existing app request and conservative D1 budgets. The first exhausted budget pauses the affected operation. A matched user has both queue and voice lease renewals: about 160 HTTP lease requests/hour, before other activity. Queue WebSocket work and Durable Object storage also consume their provider&#39;s allowances.</p>
+<p>Audio/video travels through WebRTC, not Firestore documents. Queue text does not spend the Firestore recent-message snapshot budget. Firestore-to-D1 fallback still protects ordinary saved chat messages; it does not replace authentication, D1, the Worker, the queue, or voice signaling when those dependencies are unavailable.</p>
+<h2 id="queue-6-test-with-two-or-three-accounts">6. Test with two or three accounts</h2>
+<ol>
+<li>Use two verified accounts on separate browsers or devices. Choose compatible editions and start searching. Check that each sees exactly the other person.</li>
+<li>Send a text message each way. Enable microphones and confirm real audio. Use the <a href="#voice-8-live-acceptance-checklist">voice acceptance checklist</a> for camera, screen capture, autoplay, and networks.</li>
+<li>Choose <strong>Add friend</strong>; check that it creates a pending request and requires acceptance.</li>
+<li>Skip. Check that old text disappears, the old media stops, and both users see the ended/new-search state correctly. Use a third account for the next match: recent-partner avoidance deliberately prevents immediate pairing with the person you just skipped.</li>
+<li>Block a matched account. Verify the block appears under Friends → Blocked and that the pair does not match again. Unblocking does not restore friendship.</li>
+<li>Close a tab or disconnect its network. Confirm the other side exits the match within the lease window. Sign out and check microphone/camera indicators are off.</li>
+<li>Deny microphone access. Confirm text still works and no camera/screen is requested automatically. Try enabling the microphone later.</li>
+</ol>
+<h2 id="queue-troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Queue is not configured</td>
+<td>Deploy the v5 Worker with <code>MINECRAFT_QUEUE</code>, class <code>GambCordMinecraftQueue</code>, and the v5 migration. Upload all new frontend modules.</td>
+</tr>
+<tr>
+<td>Waiting with no match</td>
+<td>A second compatible, unblocked user must be actively waiting on the same deployment. Recent partners are excluded in the current session.</td>
+</tr>
+<tr>
+<td>Already connected</td>
+<td>Leave the queue in the other tab. If it disappeared unexpectedly, wait for its lease to expire.</td>
+</tr>
+<tr>
+<td>Search ends after ten minutes</td>
+<td>Start another search when ready; this bounds abandoned waiting sessions.</td>
+</tr>
+<tr>
+<td>Text works but voice cannot connect</td>
+<td>Check browser audio permissions, HTTPS/WSS, voice configuration, network access, and optional TURN.</td>
+</tr>
+<tr>
+<td>Rate-limit message</td>
+<td>Wait for its cooldown or the next UTC day; repeated joins/skips will not bypass it.</td>
+</tr>
+<tr>
+<td>Queue unavailable while normal chat works</td>
+<td>The queue/voice services have separate provider limits and dependencies. Check the Worker logs and Cloudflare usage.</td>
+</tr>
+</tbody></table>
+<p>For an operational pause, set <code>MINECRAFT_QUEUE_ENABLED=&quot;false&quot;</code> and redeploy. New entries are rejected; existing authorization stops on renewal or expires within its lease. Restore <code>&quot;true&quot;</code> to allow new sessions again.</p>
+</section><section class="upgrade-section" id="update51"><h1 id="update51-gambcord-51-profile-pictures-and-tenor-gifs">GambCord 5.1 — profile pictures and Tenor GIFs</h1>
+<p>Version 5.1 fixes uploaded profile pictures that could remain stuck on initials and changes the composer’s GIF button into a Tenor starter gallery. All v5 gaming effects, crop controls, Minecraft queue, calls, social features, and quota safeguards remain.</p>
+<h2 id="update51-update-an-existing-v5-installation">Update an existing v5 installation</h2>
+<ol>
+<li>Extract the new archive.</li>
+<li>Preserve your real <code>web/config.js</code> values.</li>
+<li>Replace your published website with the complete contents of the new <code>web/</code> directory. Include <code>gifs.js</code>, <code>gifs.css</code>, and <code>tenor-gifs.js</code>, along with the updated <code>app.js</code>, <code>styles.css</code>, and <code>index.html</code>.</li>
+<li>Republish GitHub Pages, then hard-refresh the website.</li>
+</ol>
+<p><strong>No database migration, backend deployment, new account, or API key is needed when updating from v5.0.</strong> The backend remains version 5.0.0 and the existing media protocol is unchanged. If you use the full-project GitHub Actions route, commit the updated project and run <strong>Deploy GambCord website</strong>. For a new installation or an upgrade from v4/earlier, follow <code>SETUP.md</code> or <code>UPGRADE.md</code> for the existing v5 backend requirements.</p>
+<h2 id="update51-use-your-profile-picture-as-your-avatar">Use your profile picture as your avatar</h2>
+<p>Open <strong>User settings → Edit profile → Upload profile picture</strong>. Choose an image, position the crop, select <strong>Use this crop</strong>, then <strong>Save profile</strong>.</p>
+<p>The saved picture appears in message avatars, the account area, friends/DMs/member lists, profile cards, and voice/queue views. Saving updates your current views without restarting a call. Gaming effects frame the picture; they do not replace it. Initials appear while a picture loads or when the image is unavailable.</p>
+<p>The underlying fix watches the visible avatar container when deciding to load an uploaded picture. The previous loader watched a hidden, empty image, which could prevent the download from ever starting. The same fix improves server icon and banner loading.</p>
+<h2 id="update51-pick-a-tenor-gif">Pick a Tenor GIF</h2>
+<ol>
+<li>Click <strong>GIF</strong> beside a chat message box.</li>
+<li>Browse the 12 starter GIFs, use <strong>Gaming</strong>, <strong>Reactions</strong>, or <strong>Celebrate</strong>, or search the selection.</li>
+<li>Click a GIF to attach it. Add a caption if desired, then send the message.</li>
+<li><strong>Upload a GIF</strong> opens the existing GIF file picker. The separate image upload button also accepts GIF files.</li>
+</ol>
+<p>The gallery includes Good game, Minecraft thumbs-up, Hello wave, BRB, laughing reactions, thanks, thinking, and celebrations. Shared messages link back to their source with <strong>Via Tenor</strong> attribution. Selecting a GIF prepares a draft; it does not immediately send it.</p>
+<h3 id="update51-tenor-service-limitation">Tenor service limitation</h3>
+<p>Google discontinued Tenor’s public API on <strong>30 June 2026</strong>, after closing new API registrations on <strong>13 January 2026</strong>. Tenor.com continues operating. This update therefore uses an explicitly labeled starter selection of public GIF links, not a live API integration. <strong>Browse more on Tenor</strong> opens Tenor’s website in a new tab, using your search terms. The in-app search filters the included selection only. <a href="https://support.google.com/tenor/answer/10455265?hl=en">Official Tenor announcement</a></p>
+<p>To share a GIF found outside the starter gallery, use a GIF file you have saved and choose <strong>Upload a GIF</strong>. The app does not read your Tenor account, scrape its search pages, request an API key, or automatically import a choice from the other tab.</p>
+<h2 id="update51-storage-and-limits">Storage and limits</h2>
+<p>Gallery search runs locally and does not call Firebase or the GambCord backend. The selected GIF loads from Tenor’s public media host. Sending one uses the same ordinary message limits and media permissions as other attachments; it does not consume GambCord’s image-upload storage. Browsing previews still uses your device’s network connection.</p>
+<p>Uploaded GIF files continue to use the existing 1 MiB/file limit and shared upload/storage budgets. Blocking, channel permissions, timeouts, the two-second message cooldown, and Firestore-to-D1 message fallback are unchanged.</p>
+<h2 id="update51-validation">Validation</h2>
+<p><strong>333 automated tests pass</strong>: 266 core/backend/client tests plus 67 DOM/event workflow tests. New checks cover visible-container image loading, fallback initials, current pictures in active calls/queues, existing-message updates, GIF search/filtering, source attribution, draft preservation, stale account/channel selection, pending-upload replacement, and safe external search URLs. Browser layout painting and deployed third-party image delivery still depend on the user’s browser/network. See <code>TEST-REPORT.md</code> for the complete verification scope.</p>
+</section><section class="upgrade-section" id="update52"><h1 id="update52-gambcord-52-automatic-tenor-gif-search">GambCord 5.2 — automatic Tenor GIF search</h1>
+<p>Clicking <strong>GIF</strong> now loads gaming GIFs from Tenor automatically. Type a subject to find matching GIFs, select one, add an optional caption, and send it. The picker no longer limits a configured live account to the original 12 starter GIFs.</p>
+<p>The v5.1 profile-picture fix and all existing gaming effects, crop controls, Minecraft queue, calls, social features, and quota safeguards are included.</p>
+<h2 id="update52-update-an-existing-v5-or-v51-installation">Update an existing v5 or v5.1 installation</h2>
+<p>This update needs <strong>both the Worker and the website</strong>. Keep your existing Firebase project, D1 database, Worker name/address, public configuration, and Worker secrets. No new account, Tenor key, database migration, or paid service is required for this update.</p>
+<ol>
+<li>Extract the new archive into a fresh folder.</li>
+<li>Copy your real values into the new <code>web/config.js</code> and <code>backend/wrangler.toml</code>. Preserve your Worker <code>name</code>, D1 database ID, Firebase settings, allowed origins, public app URL, existing Durable Object bindings/migration tags, and chosen budgets. Keep <code>TENOR_SEARCH_ENABLED = &quot;true&quot;</code> under the existing <code>[vars]</code> section.</li>
+<li>Deploy the complete new backend, including <code>backend/src/tenor.js</code> and the updated <code>backend/src/index.js</code>.</li>
+</ol>
+<p>From the new, configured <code>gambcord/backend</code> folder:</p>
+<pre><code class="language-text">npm install
+npx wrangler login
+npx wrangler deploy
+</code></pre>
+<p>The existing v5 database schema already contains the counters used by this feature. Do not create another database or replace the database ID.</p>
+<ol start="4">
+<li>Replace your published website with the complete contents of the new <code>web/</code> directory, preserving your real <code>config.js</code>. Include the updated <code>gifs.js</code>, <code>gifs.css</code>, <code>app.js</code>, and the supplied <code>tenor-gifs.js</code>; copying the whole directory avoids missing dependencies.</li>
+<li>Republish GitHub Pages. Once it finishes, hard-refresh GambCord and sign in with a verified account.</li>
+</ol>
+<p>For the full-project GitHub Actions route, commit the updated project and configuration, retain your repository secrets, then run <strong>Deploy GambCord backend</strong> followed by <strong>Deploy GambCord website</strong>. The backend workflow reapplies the existing additive schema; v5.2 does not introduce new tables or a new Durable Object migration.</p>
+<p>If you are upgrading from v4 or earlier, follow <a href="#upgrade">UPGRADE.md</a> first. New installations use <a href="#setup">SETUP.md</a>.</p>
+<h2 id="update52-use-automatic-search">Use automatic search</h2>
+<ol>
+<li>Open a text channel, DM, or group where you can send media.</li>
+<li>Click <strong>GIF</strong>. The picker requests gaming GIFs automatically.</li>
+<li>Type at least two characters to search, or choose a category. Results update after a short typing pause. Clear the search to return to the selected category’s default results; <strong>All GIFs</strong> and <strong>Gaming</strong> default to gaming.</li>
+<li>Click a result to attach it. Your existing message text stays in the composer.</li>
+<li>Add a caption if you want, then send the message normally.</li>
+</ol>
+<p>The picker shows up to 24 GIFs per request. It does not automatically send a selection or add multiple attachments to one message. <strong>Upload a GIF</strong> still lets you send your own animated GIF file, subject to the existing 1 MiB upload limit. <strong>Browse more on Tenor</strong> opens Tenor’s website in another tab.</p>
+<p>The local demo uses the included starter gallery and labels that behavior. Live discovery requires a configured, deployed v5.2 Worker and a signed-in account. If live search is unavailable, the picker labels its fallback instead of presenting the starter selection as fresh search results.</p>
+<h2 id="update52-how-this-connects-to-tenor">How this connects to Tenor</h2>
+<p>Google stopped accepting new Tenor API integrations on <strong>13 January 2026</strong> and retired existing integrations on <strong>30 June 2026</strong>. Tenor.com continues operating. <a href="https://support.google.com/tenor/answer/10455265?hl=en">Official Tenor announcement</a></p>
+<p>GambCord’s Worker reads GIF metadata from an ordinary public Tenor search page and returns a small, validated result list to the picker. This is an <strong>unsupported public-page integration</strong>, not the former official API. It needs no Tenor key, account cookie, or third-party application’s credentials. It does not execute upstream page scripts or forward upstream HTML into the app.</p>
+<p>Tenor can change its markup or restrict access, which can stop automatic search. The Worker stops on blocked, redirected, malformed, oversized, or timed-out responses; it does not try to bypass those responses. The fallback gallery and GIF uploads remain available. Review <a href="https://tenor.com/legal-terms">Tenor’s terms</a> before operating this integration; public accessibility is not a guarantee of provider support or permission.</p>
+<h2 id="update52-quotas-caching-and-privacy">Quotas, caching, and privacy</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Typing delay</td>
+<td>550 milliseconds after the last edit</td>
+</tr>
+<tr>
+<td>Search phrase</td>
+<td>2–80 characters; blank uses the selected category’s default</td>
+</tr>
+<tr>
+<td>Results</td>
+<td>At most 24 GIFs per request</td>
+</tr>
+<tr>
+<td>Search calls per account</td>
+<td>8/minute and 100/UTC day</td>
+</tr>
+<tr>
+<td>Search calls across the app</td>
+<td>2,000/UTC day</td>
+</tr>
+<tr>
+<td>Actual Tenor page fetches</td>
+<td>500/app/UTC day</td>
+</tr>
+<tr>
+<td>Fresh results cache</td>
+<td>15 minutes</td>
+</tr>
+<tr>
+<td>Cached fallback lifetime</td>
+<td>Up to 24 hours</td>
+</tr>
+<tr>
+<td>Upstream response</td>
+<td>At most 512 KiB and six seconds</td>
+</tr>
+<tr>
+<td>Upstream failure cooldown</td>
+<td>At least 60 seconds</td>
+</tr>
+</tbody></table>
+<p>The browser reuses recent results in a bounded session cache. The Worker combines bounded memory caching, coalescing of simultaneous identical requests, and Cloudflare’s Cache API. Cloudflare cache entries are local to each data center; the shared D1 counters enforce application totals across instances. <a href="https://developers.cloudflare.com/workers/runtime-apis/cache/">Cloudflare Cache API</a></p>
+<p>Search makes <strong>no Firestore reads or writes</strong>. Accepted backend calls still use the existing Worker/API and conservative D1 budgets; whichever limit is reached first pauses the action. Worker cache hits avoid another Tenor page fetch but still perform authentication and rate-limit accounting. Each accepted search reserves 100 D1 reads and 32 D1 writes as conservative safety allowances, not actual billing counts. Rate-limit checks and rejected calls still have provider overhead. Reaching a GIF-search limit does not grant an extra message allowance.</p>
+<p>Search terms go from the Worker to Tenor without your Firebase token or GambCord account ID. GIF previews and sent GIFs load directly from <code>media.tenor.com</code>, so that host receives ordinary browser requests, including the viewer’s IP address. GambCord stores the chosen GIF URL with the message; it does not upload the GIF’s bytes into D1 or Firebase Storage. Sending remains subject to normal channel permissions, blocks, timeouts, and message limits.</p>
+<p>Set <code>TENOR_SEARCH_ENABLED = &quot;false&quot;</code> in the existing <code>[vars]</code> section and redeploy the Worker to disable live discovery. The starter gallery, external Tenor link, and uploaded GIF files remain available.</p>
+<p>To lower the app-wide allowances, change <code>TENOR_SEARCHES_PER_DAY = &quot;2000&quot;</code> and <code>TENOR_FETCHES_PER_DAY = &quot;500&quot;</code> in that same section, then redeploy. These settings can lower the defaults; they cannot raise the built-in ceilings. Per-account limits are fixed.</p>
+<h2 id="update52-check-the-update">Check the update</h2>
+<p>Use a real account on your deployed site for these checks:</p>
+<ol>
+<li>Click <strong>GIF</strong> and confirm automatically loaded results appear.</li>
+<li>Search for two different subjects, such as <code>minecraft</code> and <code>cats</code>; confirm the results change.</li>
+<li>Type a caption, choose a result, and confirm the caption remains. Send it and check the GIF from a second account.</li>
+<li>Close the picker during a search, reopen it, and confirm an older response does not overwrite the new view.</li>
+<li>If the picker falls back, read its status. Confirm that the Worker is v5.2 and live search is enabled before attributing the problem to Tenor. Waiting for a limit reset, using the starter gallery, or uploading a GIF remain available options.</li>
+</ol>
+<p>The supplied automated checks cover the new search route, validation, limits, cache/failure handling, and picker behavior. See <a href="TEST-REPORT.md">TEST-REPORT.md</a> for the exact verification scope. Deployment-specific delivery from Tenor still depends on its availability and your network.</p>
+</section><p class="foot">This guide opens directly as a file. To run the app itself, use START-PREVIEW.bat or node scripts/preview.mjs, then visit the printed localhost address. The online app needs your own Firebase, Cloudflare, and GitHub Pages configuration.</p></main></div></body></html>

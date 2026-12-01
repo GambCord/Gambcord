@@ -1,0 +1,15 @@
+{
+  "name": "gambcord",
+  "version": "5.2.0",
+  "private": true,
+  "description": "GambCord gaming community chat with animated gaming profiles, cropped artwork uploads, a global Minecraft voice queue, friend groups, moderation, Firebase accounts and a quota-protected D1 fallback.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "preview": "node scripts/preview.mjs",
+    "check": "node scripts/check-config.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

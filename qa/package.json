@@ -1,0 +1,7 @@
+{
+  "name": "gambcord-ui-checks",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test frontend.test.mjs" },
+  "devDependencies": { "jsdom": "31.0.1" }
+}
