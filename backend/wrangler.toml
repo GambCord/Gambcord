@@ -5,7 +5,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "gambcord"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "c8332072-6779-4a98-9230-a75bb13a403f"
 
 # SQLite Durable Objects are supported on Workers Free.
 [[durable_objects.bindings]]
@@ -25,10 +25,10 @@ tag = "v5-minecraft-queue"
 new_sqlite_classes = ["GambCordMinecraftQueue"]
 
 [vars]
-FIREBASE_PROJECT_ID = "REPLACE_WITH_FIREBASE_PROJECT_ID"
-FIREBASE_WEB_API_KEY = "REPLACE_WITH_FIREBASE_WEB_API_KEY"
-PUBLIC_APP_URL = "https://YOUR_GITHUB_USERNAME.github.io/gambcord/"
-ALLOWED_ORIGINS = "https://YOUR_GITHUB_USERNAME.github.io"
+FIREBASE_PROJECT_ID = "gambcord"
+FIREBASE_WEB_API_KEY = "AIzaSyA7Tx2hk0ETfOjYn0WvTEM5zWxZ0FcSiA8"
+PUBLIC_APP_URL = "https://gambcord.github.io/Gambcord/"
+ALLOWED_ORIGINS = "https://gambcord.github.io"
 # Comma-separated Firebase Authentication user UIDs allowed to view app-wide usage.
 # Empty means no account is a deployment admin. Community roles do not grant this.
 APP_ADMIN_UIDS = ""
