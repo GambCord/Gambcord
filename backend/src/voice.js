@@ -1,5 +1,5 @@
 import { HttpError, fail, randomCode, randomId, validateId, timedFetch, jsonBody } from './common.js';
-import { channelAccess, recheckChannelRead, requireNotTimedOut, serverContext, requirePermission, memberState, requireLowerMember, serverMutation } from './permissions.js';
+import { channelAccess, recheckChannelRead, visibleChannels, requireNotTimedOut, serverContext, requirePermission, memberState, requireLowerMember, serverMutation } from './permissions.js';
 import { enrichProfiles } from './social.js';
 import { isQueueChannel, getQueueVoiceAuthorization } from './queue.js';
 
@@ -100,6 +100,38 @@ async function iceServers(env) {
   }
   if (!servers.some(server => server.urls.some(url => url.startsWith('turn')))) fail(503, 'turn_unavailable', 'The voice relay returned no usable relay servers.');
   return { iceServers: servers, relayAvailable: true };
+}
+
+// One bounded read for the selected server, rather than joining every room or
+// polling each channel. The Durable Object is authoritative for live sockets;
+// D1 remains authoritative for who may see them. No Firestore request is made.
+export async function serverVoicePresence(env, user, serverId) {
+  requireVoice(env);
+  const context = await serverContext(env, user.uid, serverId);
+  const channels = (await visibleChannels(env, context)).filter(channel => channel.kind === 'voice').slice(0, 20);
+  const snapshot = channels.length
+    ? await roomCall(env, `s.${serverId}`, '/presence', { channelIds: channels.map(channel => channel.id) })
+    : { channels: [] };
+  // A failed revocation notification must not leave kicked, banned, timed-out,
+  // disabled or blocked people visible until their voice lease expires.
+  // Keep the privacy/member result and revision check in one D1 transaction so
+  // a concurrent incoming or outgoing block cannot land between those reads.
+  const [members, revision] = await env.DB.batch([env.DB.prepare(`SELECT m.user_id FROM memberships m JOIN users u ON u.uid=m.user_id
+    WHERE m.server_id=? AND u.disabled=0
+      AND NOT EXISTS(SELECT 1 FROM server_bans b WHERE b.server_id=m.server_id AND b.user_id=m.user_id)
+      AND NOT EXISTS(SELECT 1 FROM server_timeouts t WHERE t.server_id=m.server_id AND t.user_id=m.user_id AND t.until_at>?)
+      AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=m.user_id) OR (b.blocked_id=? AND b.blocker_id=m.user_id))
+    ORDER BY m.user_id LIMIT 100`).bind(serverId, Date.now(), user.uid, user.uid),
+    env.DB.prepare('SELECT auth_revision FROM server_settings WHERE server_id=?').bind(serverId)]);
+  const allowedMembers = new Set(members.results.map(member => member.user_id));
+  // Permission revisions fence the entire read. Return no stale roster after a
+  // concurrent kick/ban/override, rather than retrying unbounded authorization.
+  const current = revision.results[0];
+  if (!current || Number(current.auth_revision) !== context.authRevision) fail(409, 'permissions_changed', 'Server access changed while loading voice members. Refresh the server.');
+  const byChannel = new Map((Array.isArray(snapshot.channels) ? snapshot.channels : []).map(channel => [channel.channelId, channel]));
+  return { serverId, updatedAt: Date.now(), pollAfterMs: 30000,
+    channels: channels.map(channel => ({ channelId: channel.id,
+      participants: (byChannel.get(channel.id)?.participants || []).filter(peer => allowedMembers.has(peer.id)).slice(0, VOICE_LIMITS.maxPeers) })) };
 }
 
 export async function issueVoiceTicket(request, env, user, channelId) {
@@ -410,6 +442,12 @@ export class GambCordVoiceRoom {
     if (request.method !== 'POST') fail(404, 'not_found', 'Unknown signaling request.');
     const body = await request.json();
     if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'invalid_input', 'Invalid signaling request.');
+    if (url.pathname === '/presence') {
+      if (!Array.isArray(body.channelIds) || body.channelIds.length > 20) fail(400, 'invalid_input', 'Choose at most 20 voice channels.');
+      const ids = [...new Set(body.channelIds.map(validateId))];
+      return Response.json({ channels: ids.map(channelId => ({ channelId,
+        participants: this.sockets(channelId).slice(0, VOICE_LIMITS.maxPeers).map(socket => publicPeer(attachment(socket))) })) });
+    }
     if (url.pathname === '/ticket') {
       validateId(body.uid); validateId(body.channelId);
       if (!body.profile || typeof body.profile.displayName !== 'string' || !body.permissions || typeof body.permissions.speak !== 'boolean' || typeof body.permissions.share !== 'boolean' || typeof body.permissions.camera !== 'boolean' || body.protocolVersion !== VOICE_PROTOCOL || ![2, 6].includes(body.maxPeers)) fail(400, 'invalid_input', 'Invalid voice participant.');

@@ -8,7 +8,7 @@ import { serverContext, joinedServerContexts, channelAccess, channelPermissions,
 import { serverWithContext, getServer, updateServer, createRole, updateRole, deleteRole, setMemberRoles, getChannelPermissions, setChannelPermissions } from './community.js';
 import { moderateMember, listBans, unbanMember } from './moderation.js';
 import { enrichMessages, setReaction } from './reactions.js';
-import { issueVoiceTicket, renewVoiceLease, upgradeVoice, withVoiceInvalidation, invalidateChannelVoice, setServerVoiceMute, invalidateBlockedVoice, invalidateGroupVoice } from './voice.js';
+import { issueVoiceTicket, renewVoiceLease, upgradeVoice, withVoiceInvalidation, invalidateChannelVoice, setServerVoiceMute, invalidateBlockedVoice, invalidateGroupVoice, serverVoicePresence } from './voice.js';
 import { getGroup, listGroups, createGroup, renameGroup, addGroupMembers, removeGroupMember } from './groups.js';
 import { listBlocks, blockUser, unblockUser, requireContactAllowed, privacyState, redactBlockedMessages } from './blocks.js';
 import { handleUploadRoute, validateMessageUpload, UPLOAD_MESSAGE_GUARD, uploadGuardBindings, uploadCommitStatements, uploadDeleteStatements } from './uploads.js';
@@ -16,24 +16,35 @@ import { rememberRecoveryEmail, recoverAccount } from './recovery.js';
 import { handleArtworkRoute } from './artwork.js';
 import { handleQueueRoute, upgradeMinecraftQueue, invalidateQueueBlock } from './queue.js';
 import { searchTenor } from './tenor.js';
+import { isAppAdmin, requireAppAdmin, statusForViewer } from './admin.js';
 export { GambCordVoiceRoom } from './voice.js';
 export { GambCordMinecraftQueue } from './queue.js';
 
 const PAGE_SIZE = 30;
-const API_VERSION = '5.2.0';
+const API_VERSION = '5.3.0';
 
 async function ensureUser(env, claims) {
-  let user = await env.DB.prepare('SELECT * FROM users WHERE uid=?').bind(claims.sub).first();
-  if (!user) {
-    const handle = `gamb_${randomId().replace(/-/g, '').slice(0, 12)}`;
-    const displayName = typeof claims.name === 'string' && claims.name.trim() ? claims.name.trim().slice(0, 40) : 'New Friend';
-    await env.DB.prepare('INSERT OR IGNORE INTO users(uid,handle,display_name,color,created_at) VALUES(?,?,?,?,?)')
-      .bind(claims.sub, handle, displayName, '#a79aff', Date.now()).run();
-    user = await env.DB.prepare('SELECT * FROM users WHERE uid=?').bind(claims.sub).first();
-  }
-  if (!user) fail(503, 'profile_unavailable', 'Your profile could not be loaded. Please retry.', 5);
+  const user = await env.DB.prepare('SELECT * FROM users WHERE uid=?').bind(claims.sub).first();
+  if (!user) fail(409, 'profile_required', 'Choose your username to finish creating your GambCord profile.');
   if (user.disabled) fail(403, 'account_disabled', 'This GambCord account has been disabled.');
   return user;
+}
+
+export async function registerUser(env, claims, body) {
+  // The Firebase identity selects the account; body.uid/id are never trusted.
+  // Validate before any write, and let the UNIQUE index arbitrate concurrent
+  // registrations without creating a substitute or randomly generated handle.
+  const handle = validateHandle(body.handle);
+  const displayName = textField(body.displayName ?? handle, 'Display name', 1, 40);
+  const prior = await env.DB.prepare('SELECT * FROM users WHERE uid=?').bind(claims.sub).first();
+  if (prior?.disabled) fail(403, 'account_disabled', 'This GambCord account has been disabled.');
+  if (prior) return { user: (await enrichProfiles(env, [prior]))[0] };
+  await env.DB.prepare('INSERT OR IGNORE INTO users(uid,handle,display_name,color,created_at) VALUES(?,?,?,?,?)')
+    .bind(claims.sub, handle, displayName, '#a79aff', Date.now()).run();
+  const user = await env.DB.prepare('SELECT * FROM users WHERE uid=?').bind(claims.sub).first();
+  if (!user) fail(409, 'handle_taken', 'That username is already taken. Choose another username.');
+  if (user.disabled) fail(403, 'account_disabled', 'This GambCord account has been disabled.');
+  return { user: (await enrichProfiles(env, [user]))[0] };
 }
 
 // Only generic base messages enter shared snapshots. Profiles, media and
@@ -68,6 +79,7 @@ async function bootstrap(env, user) {
   const channels = joined.flatMap(({ context, channels }) => channels.map(row => ({ ...channelView(row), permissions: channelPermissions(context, row.id) })).filter(row => row.permissions.viewChannel));
   return {
     user: profiles[0], servers: joined.map(({ context }) => serverWithContext(context)),
+    capabilities: { appAdmin: isAppAdmin(env, user) },
     channels: [...channels, ...directRows.results.map(row => ({ ...channelView(row), name: row.other_name, permissions: bitsToPermissions(DEFAULT_BITS) })), ...groups.map(item => item.channel)],
     dms: directRows.results.map((row, index) => ({ id: row.id, other: profiles[index + 1] })), groups: groups.map(item => item.group),
     ...privacy, status: await backendStatus(env)
@@ -290,7 +302,7 @@ async function reactToMessage(env, user, channelId, messageId, body) {
   return { reactions: result.reactions, status };
 }
 
-export async function route(request, env, url, user) {
+async function dispatchRoute(request, env, url, user) {
   const path = url.pathname.replace(/\/$/, ''), method = request.method;
   let match;
   const artwork = await handleArtworkRoute(request, env, url, user);
@@ -301,7 +313,7 @@ export async function route(request, env, url, user) {
   if (upload.handled) return upload.response;
   if (method === 'GET' && path === '/v1/gifs/tenor') return searchTenor(url, env, user);
   if (method === 'GET' && path === '/v1/bootstrap') return bootstrap(env, user);
-  if (method === 'GET' && path === '/v1/status') return { status: await backendStatus(env) };
+  if (method === 'GET' && path === '/v1/status') { requireAppAdmin(env, user); return { status: await backendStatus(env) }; }
   if (method === 'POST' && path === '/v1/profile') return saveSocialProfile(env, user, await jsonBody(request));
   if (method === 'GET' && (match = /^\/v1\/profiles\/([^/]+)$/.exec(path))) return getPublicProfile(env, match[1], user.uid);
   if (method === 'GET' && path === '/v1/friends') return listFriends(env, user.uid);
@@ -324,6 +336,7 @@ export async function route(request, env, url, user) {
     return { ...result, ...(await invalidateGroupVoice(env, match[1], match[2])) };
   }
   if (method === 'POST' && path === '/v1/servers') return createServer(env, user, await jsonBody(request));
+  if (method === 'GET' && (match = /^\/v1\/servers\/([^/]+)\/voice-presence$/.exec(path))) return serverVoicePresence(env, user, match[1]);
   if ((match = /^\/v1\/servers\/([^/]+)$/.exec(path))) {
     if (method === 'GET') return getServer(env, user, match[1]);
     if (method === 'PATCH') return updateServer(env, user, match[1], await jsonBody(request));
@@ -359,6 +372,11 @@ export async function route(request, env, url, user) {
   }
   fail(404, 'not_found', 'This API endpoint does not exist.');
 }
+export async function route(request, env, url, user) {
+  const result = await dispatchRoute(request, env, url, user);
+  if (result && !(result instanceof Response) && Object.hasOwn(result, 'status')) return { ...result, status: statusForViewer(env, user, result.status) };
+  return result;
+}
 function responseHeaders(origin, allowed) {
   const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'Origin' };
   if (origin && allowed) headers['access-control-allow-origin'] = origin;
@@ -381,6 +399,11 @@ export async function handleRequest(request, env) {
     if (voiceUpgrade) return await upgradeVoice(request, env, voiceUpgrade[1]);
     const claims = await verifyFirebaseToken(request, env);
     await limitApi(env, claims.sub, request.method, url.pathname);
+    if (request.method === 'POST' && /^\/v1\/register\/?$/.test(url.pathname)) {
+      const result = await registerUser(env, claims, await jsonBody(request));
+      await rememberRecoveryEmail(env, claims);
+      return Response.json(result, { headers });
+    }
     const user = await ensureUser(env, claims);
     await rememberRecoveryEmail(env, claims);
     const result = await route(request, env, url, user);

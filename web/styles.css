@@ -328,6 +328,49 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @media(max-width:760px){.friends-toolbar{flex-wrap:wrap;gap:12px}.friends-toolbar>.tab-bar{width:100%;flex-wrap:wrap;gap:5px}.voice-channel-home{padding:32px 18px 75px}.voice-channel-home h1{font-size:28px}.voice-channel-mark{width:78px;height:78px;border-radius:22px;margin-bottom:24px}.voice-channel-mark::after{border-radius:28px}.voice-channel-features{gap:12px}.voice-channel-home>.button.voice-join{font-size:12px;width:auto;height:auto}.voice-screens{gap:8px;padding:0 10px 10px}.voice-camera-card video{max-height:210px}.voice-screen-title{padding:6px 8px}.composer{gap:4px}.composer>.icon-button{width:29px;flex-shrink:0}.composer>.gif-button{font-size:9px}}
 @media(max-width:430px){.voice-dock-main{flex-wrap:wrap;gap:10px}.voice-room-toggle{min-width:100%;}.voice-room-toggle>svg{display:block}.voice-link-indicator{display:flex}.voice-controls{width:100%;justify-content:space-between;gap:7px}.voice-control{flex:1;max-width:58px;height:34px}.voice-stage{max-height:calc(100dvh - 210px)}.has-voice .composer-wrap{margin-bottom:165px}.has-voice .voice-channel-home{padding-bottom:190px}.voice-screens{grid-template-columns:1fr}.voice-camera-card video{max-height:240px}.friend-check-row{gap:9px}}
 
+/* GambCord 5.3: media uses its own dimensions; only videos reserve a video frame. */
+.message-media.message-media-image,.message-media.message-media-gif{position:relative;width:fit-content;max-width:min(430px,100%);min-height:0;border:0;border-radius:10px;background:transparent;line-height:0;overflow:hidden}
+.message-media-image img,.message-media-gif img{display:block;width:auto;height:auto;max-width:100%;max-height:min(420px,55dvh);margin:0;border-radius:inherit;object-fit:contain}
+.message-media-link{display:block;width:fit-content;max-width:100%;border-radius:inherit;line-height:0}
+.message-media-link:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.message-media-image .notice,.message-media-gif .notice{min-width:180px;line-height:1.7;font-size:13px}
+.message-media-image .upload-status,.message-media-gif .upload-status{min-width:180px;min-height:90px;line-height:1.7;font-size:13px;padding:22px 17px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.message-media .media-action{position:absolute;top:7px;right:7px;z-index:2;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #ffffff24;border-radius:9px;background:#101621d9;color:#fff;opacity:0;box-shadow:0 2px 12px #0003;transition:opacity 130ms,background-color 130ms,transform 130ms}
+.message-media:hover .media-action,.message-media:focus-within .media-action{opacity:1}
+.message-media .media-action:hover{background:#252b3af2;transform:translateY(-1px)}
+.message-media .media-action:focus-visible{opacity:1;outline-offset:-3px}
+.message-media-video{width:min(430px,100%)}
+@media(hover:none){.message-media .media-action{opacity:1}}
+@media(max-width:430px){.message-media-image img,.message-media-gif img{max-height:45dvh}}
+
+/* Browsing a voice channel never requires joining its call. */
+.voice-channel-entry{min-width:0}
+.voice-channel-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:20px;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--soft);font-size:11px;font-weight:750;line-height:1;flex:none}
+.channel-button .voice-channel-count{margin-left:auto}
+.voice-presence-list{display:grid;gap:1px;margin:3px 9px 8px 26px;padding-left:10px;border-left:1px solid color-mix(in srgb,var(--accent) 24%,var(--border))}
+.voice-presence-list[hidden]{display:none}
+.voice-presence-person{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;border-radius:9px;padding:9px 10px;background:var(--panel);border:1px solid var(--border)}
+.voice-presence-person.compact{padding:4px 1px;gap:7px;background:transparent;border:0;border-radius:7px;min-height:31px}
+.voice-presence-name{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;background:transparent;color:var(--soft);padding:0;text-align:left}
+.voice-presence-name strong{display:block;max-width:100%;font-size:13px;line-height:1.4;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-presence-name:hover strong{color:var(--text);text-decoration:underline}
+.voice-presence-name small{font-size:11px;color:var(--muted);line-height:1.3}
+.voice-presence-person.compact .voice-presence-name strong{font-size:12px;font-weight:500}
+.voice-presence-person.compact .avatar{width:23px;height:23px;border-radius:8px;font-size:9px}
+.voice-presence-person.compact .avatar-button{border-radius:8px}
+.voice-presence-state{display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.voice-presence-person.compact .voice-presence-state{margin-left:-2px}
+.voice-presence-state[aria-label="Camera on"],.voice-presence-state[aria-label="Sharing a screen"]{color:var(--green)}
+.voice-channel-home{justify-content:flex-start;padding-top:clamp(28px,6vh,68px)}
+.voice-channel-people{width:min(460px,100%);margin:4px 0 0;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--border));border-radius:14px;background:color-mix(in srgb,var(--sidebar) 65%,transparent);overflow:hidden;flex:none;text-align:left}
+.voice-channel-people>h2{display:flex;align-items:center;gap:9px;padding:13px 15px;margin:0;border-bottom:1px solid var(--border);font-size:14px;line-height:1.5;font-weight:700}
+.voice-channel-people>h2 .voice-channel-count{background:var(--accent-wash);color:var(--accent)}
+.voice-channel-people>[data-presence-channel]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:11px}
+.voice-channel-people .voice-presence-person{gap:8px;padding:10px 9px}
+.voice-channel-people .voice-presence-person .avatar{width:29px;height:29px;border-radius:9px;font-size:10px}
+.voice-presence-empty{grid-column:1/-1;margin:0;padding:20px 14px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+@media(max-width:460px){.voice-channel-people>[data-presence-channel]{grid-template-columns:1fr}.voice-channel-home{padding-top:28px}.voice-channel-people .voice-presence-name strong{font-size:14px}}
+
 /* GambCord 5 — personal artwork and a shared Minecraft matchmaking lobby. */
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .avatar>img:not([src]),.server-art-icon>img:not([src]){display:none}

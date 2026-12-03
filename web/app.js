@@ -5,10 +5,13 @@ import { EFFECT_CATALOG, PROFILE_EFFECT_IDS, normalizeEffect, getEffect, createE
 import { cropImage, cancelActiveCrop } from './crop.js';
 import { MinecraftQueue } from './queue.js';
 import { createGifPicker, findTenorGif, validateTenorGif } from './gifs.js';
+import { createEmojiPicker } from './emojis.js';
+import { EMOJI_VALUES } from './emoji-data.js';
 
-const APP_VERSION = '5.2.0';
+const APP_VERSION = '5.3.0';
 const SDK_VERSION = '13.4.0';
 const MAX_MESSAGE = 2000;
+const REACTION_EMOJI = new Set(EMOJI_VALUES);
 const AVATAR_COLORS = ['#8b7cf6', '#59bbaa', '#dd91b9', '#6f9ce0', '#d8a763', '#ad8bdd'];
 const PERMISSIONS = {
   viewChannel:'View channel',sendMessages:'Send messages',react:'Add reactions',embedLinks:'Embed media',
@@ -16,7 +19,6 @@ const PERMISSIONS = {
   kickMembers:'Kick members',banMembers:'Ban members',timeoutMembers:'Time out members',
   manageServer:'Manage server',createInvites:'Create invites'
 };
-const REACTION_EMOJI = ['👍','❤️','😂','🎉','🔥','👀','✅','🙌','💯','😮','😢','🚀','🍩','✨','🎮','💜','🤝','👏','🤔','😎','💀','😭','🙏','😍'];
 const PROFILE_EFFECTS = PROFILE_EFFECT_IDS;
 const EFFECT_LABELS = Object.fromEntries(EFFECT_CATALOG.map(item=>[item.id,item.label]));
 const ICON_PATHS = {
@@ -144,7 +146,7 @@ function toast(message, error = false) {
 function setBusy(buttonEl, busy, label) { buttonEl.disabled = busy; buttonEl.replaceChildren(...(busy ? [h('span',{class:'spinner'}),document.createTextNode(' Please wait…')] : [document.createTextNode(label)])); }
 
 const state = {
-  mode:'setup', user:null, servers:[], channels:[], dms:[], groups:[], blocked:[], privacyRevision:0, members:new Map(), views:new Map(),
+  mode:'setup', user:null, capabilities:{appAdmin:false}, pendingRegistration:null, servers:[], channels:[], dms:[], groups:[], blocked:[], privacyRevision:0, members:new Map(), views:new Map(),
   serverId:null, channelId:null, status:null, drafts:new Map(), sendPending:new Map(), sending:false,
   lastSentAt:0, lastActivity:Date.now(), pollTimer:null, polling:false, backoff:0,nextPollAt:0,
   session:0, navigation:0, showMembers:true, sidebarOpen:false, search:'',metadataLoading:false,activeRequests:new Set(),
@@ -155,10 +157,37 @@ const state = {
   friends:[],incoming:[],outgoing:[],friendsLoaded:false,friendsTab:'all',homeView:'friends',
   mediaDrafts:new Map(),profileCache:new Map(),gifSearchCache:new Map(),customTheme:null,uploading:new Set(),demoUploads:new Map(),demoArtwork:new Map(),recoveryComplete:false,
   reducedMotion:loadPreference('gambcord-reduced-motion','false')==='true',
+  voicePresence:new Map(), voicePresenceServer:null, voicePresenceUpdatedAt:0, voicePresenceLoaded:false,
+  voicePresenceError:'', voicePresenceTimer:null, voicePresenceRequest:null, voicePresenceGeneration:0, voicePresencePollAfterMs:30000,voicePresenceNextAt:0,
 };
 
 const configured = Boolean(config?.apiBaseUrl && !/YOUR_|REPLACE|\.X\./i.test(config.apiBaseUrl) && config?.firebase?.apiKey && config?.firebase?.projectId);
 const API_BASE = String(config?.apiBaseUrl || '').replace(/\/+$/, '');
+
+function isAppAdmin(){return Boolean(state.user&&state.capabilities?.appAdmin===true);}
+function applyStatus(status){
+  if(!status)return;
+  state.status=isAppAdmin()?status:{mode:status.mode||'online',reason:status.mode==='backup'?'Chat is using backup storage.':''};
+}
+
+function registrationDraft(user=state.firebaseUser){
+  if(!user?.uid)return null;
+  let draft=state.pendingRegistration?.uid===user.uid?state.pendingRegistration:null;
+  if(!draft)try{draft=JSON.parse(sessionStorage.getItem('gambcord-registration:'+user.uid)||'null');}catch{/* The form also works without browser storage. */}
+  if(!draft||draft.uid!==user.uid||typeof draft.handle!=='string'||typeof draft.displayName!=='string')return null;
+  return {uid:user.uid,handle:draft.handle.slice(0,24),displayName:draft.displayName.slice(0,40)};
+}
+function saveRegistrationDraft(user,values){
+  if(!user?.uid)return;
+  const draft={uid:user.uid,handle:values.handle,displayName:values.displayName};
+  state.pendingRegistration=draft;
+  try{sessionStorage.setItem('gambcord-registration:'+user.uid,JSON.stringify(draft));}catch{/* Keep this account's draft in memory when storage is unavailable. */}
+}
+function clearRegistrationDraft(user=state.firebaseUser){
+  if(!user?.uid)return;
+  if(state.pendingRegistration?.uid===user.uid)state.pendingRegistration=null;
+  try{sessionStorage.removeItem('gambcord-registration:'+user.uid);}catch{/* Storage is optional. */}
+}
 
 class ApiError extends Error {
   constructor(message, code = 'unknown', status = 0, retryAfter = 0) { super(message);this.code=code;this.status=status;this.retryAfter=Number(retryAfter)||0; }
@@ -207,8 +236,98 @@ let voiceSession=null;
 let voiceSnapshot={status:'idle',channelId:null,channelName:'',participants:[],muted:true,deafened:false,sharing:false,permissions:{speak:false,share:false,camera:false,serverMuted:false},cameraOn:false,maxPeers:6,error:null};
 const voiceUi={root:null,dock:null,stage:null,mediaBin:null,expanded:false,audioBlocked:false,media:new Map(),videoCards:new Map()};
 function getVoiceSession(){
-  if(!voiceSession){voiceSession=new VoiceSession({api,onChange:snapshot=>{voiceSnapshot=snapshot;renderVoice();},onError:error=>toast(error.message||String(error),true)});voiceSession.setBlockedUsers?.(state.blocked.map(user=>user.id));}
+  if(!voiceSession){voiceSession=new VoiceSession({api,onChange:snapshot=>{const previous=voiceSnapshot;voiceSnapshot=snapshot;rememberLiveVoicePresence(previous);renderVoice();},onError:error=>toast(error.message||String(error),true)});voiceSession.setBlockedUsers?.(state.blocked.map(user=>user.id));}
   return voiceSession;
+}
+
+/* One foreground read covers the visible server. Inspecting voice never joins a
+   room, opens a microphone, or starts a separate request for every channel. */
+function voicePresenceActive(){return state.mode==='live'&&Boolean(state.serverId)&&!document.hidden&&navigator.onLine&&state.channels.some(channel=>channel.serverId===state.serverId&&channel.kind==='voice'&&can('viewChannel',channel));}
+function stopVoicePresencePolling(clear=false){
+  if(state.voicePresenceTimer)clearTimeout(state.voicePresenceTimer);
+  state.voicePresenceTimer=null;++state.voicePresenceGeneration;
+  state.voicePresenceRequest?.controller.abort();state.voicePresenceRequest=null;
+  if(clear){state.voicePresence.clear();state.voicePresenceServer=null;state.voicePresenceUpdatedAt=0;state.voicePresenceLoaded=false;state.voicePresenceError='';state.voicePresenceNextAt=0;state.voicePresencePollAfterMs=30000;}
+}
+function scheduleVoicePresencePoll(delay){
+  if(state.voicePresenceTimer)clearTimeout(state.voicePresenceTimer);state.voicePresenceTimer=null;
+  if(!voicePresenceActive()||state.voicePresenceServer!==state.serverId)return;
+  const idle=Date.now()-state.lastActivity>60000;
+  const interval=delay===undefined?Math.max(state.voicePresencePollAfterMs,idle?60000:30000,state.voicePresenceNextAt-Date.now()):Math.max(0,delay);
+  state.voicePresenceTimer=setTimeout(()=>{state.voicePresenceTimer=null;loadVoicePresence();},interval);
+}
+function syncVoicePresenceWatch(){
+  if(state.voicePresenceServer!==state.serverId){stopVoicePresencePolling(true);state.voicePresenceServer=state.serverId;}
+  if(!voicePresenceActive()){stopVoicePresencePolling(!state.serverId||state.mode!=='live');return;}
+  if(!state.voicePresenceRequest&&!state.voicePresenceTimer)loadVoicePresence();
+}
+async function loadVoicePresence(){
+  if(!voicePresenceActive()||state.voicePresenceServer!==state.serverId||state.voicePresenceRequest)return;
+  if(state.voicePresenceNextAt>Date.now()){scheduleVoicePresencePoll(state.voicePresenceNextAt-Date.now());return;}
+  const serverId=state.serverId,session=state.session,generation=state.voicePresenceGeneration,controller=new AbortController();
+  const request={serverId,controller};state.voicePresenceRequest=request;
+  const current=()=>state.mode==='live'&&state.session===session&&state.serverId===serverId&&state.voicePresenceGeneration===generation&&!controller.signal.aborted&&!document.hidden;
+  try{
+    const data=await api('/v1/servers/'+encodeURIComponent(serverId)+'/voice-presence',{signal:controller.signal});
+    if(!current()||data.serverId!==serverId)return;
+    const allowed=new Set(state.channels.filter(channel=>channel.serverId===serverId&&channel.kind==='voice'&&can('viewChannel',channel)).map(channel=>channel.id));
+    const presence=new Map();
+    for(const room of (Array.isArray(data.channels)?data.channels:[]).slice(0,20)){
+      if(!allowed.has(room.channelId))continue;
+      const seen=new Set(),participants=[];
+      for(const peer of (Array.isArray(room.participants)?room.participants:[]).slice(0,6)){
+        if(typeof peer?.id!=='string'||seen.has(peer.id)||isBlocked(peer.profile?.id||peer.id))continue;
+        seen.add(peer.id);participants.push(peer);
+      }
+      presence.set(room.channelId,participants);
+    }
+    state.voicePresence=presence;state.voicePresenceLoaded=true;state.voicePresenceError='';state.voicePresenceUpdatedAt=Date.now();
+    const suggested=Number(data.pollAfterMs);state.voicePresencePollAfterMs=Number.isFinite(suggested)?Math.max(30000,Math.min(300000,suggested)):30000;
+    state.voicePresenceNextAt=Date.now()+state.voicePresencePollAfterMs;rememberLiveVoicePresence();renderVoicePresenceViews();
+  }catch(error){
+    if(!current())return;
+    // Failed or stale snapshots never keep presenting someone as currently in a call.
+    state.voicePresence.clear();state.voicePresenceLoaded=false;state.voicePresenceError=error.status===403?'Voice participants are not available for this server.':'Voice participants are temporarily unavailable.';
+    const retry=Math.max(error.code==='voice_not_configured'?120000:60000,Math.min(86400000,Number(error.retryAfter||0)*1000));
+    state.voicePresenceNextAt=Date.now()+retry;rememberLiveVoicePresence();renderVoicePresenceViews();
+  }finally{
+    if(state.voicePresenceRequest===request)state.voicePresenceRequest=null;
+    if(current())scheduleVoicePresencePoll();
+  }
+}
+function rememberLiveVoicePresence(previous){
+  if(previous?.channelId&&previous.status==='connected'&&(voiceSnapshot.channelId!==previous.channelId||voiceSnapshot.status!=='connected')){
+    const remaining=(state.voicePresence.get(previous.channelId)||previous.participants||[]).filter(peer=>!peer.isSelf&&peer.id!==state.user?.id&&peer.id!==previous.selfId);
+    state.voicePresence.set(previous.channelId,remaining);
+  }
+  const channel=state.channels.find(item=>item.id===voiceSnapshot.channelId);
+  if(voiceSnapshot.status==='connected'&&channel?.kind==='voice'&&channel.serverId===state.serverId){
+    state.voicePresence.set(channel.id,(voiceSnapshot.participants||[]).map(peer=>({id:peer.id,profile:peer.profile,muted:peer.muted,deafened:peer.deafened,sharing:peer.sharing,cameraOn:peer.cameraOn,permissions:peer.permissions,isSelf:peer.isSelf})));
+  }
+}
+function peopleInVoice(channelId){
+  const channel=state.channels.find(item=>item.id===channelId);
+  if(!channel||channel.kind!=='voice'||channel.serverId!==state.serverId||!can('viewChannel',channel))return [];
+  const peers=voiceSnapshot.channelId===channelId&&voiceSnapshot.status==='connected'?voiceSnapshot.participants:state.voicePresence.get(channelId);
+  return (peers||[]).filter(peer=>!isBlocked(peer.profile?.id||peer.id)).slice(0,6);
+}
+function voicePresencePerson(peer,compact){
+  const person=profileForPeer(peer),self=person.id===state.user?.id;
+  const label=peer.permissions?.serverMuted?'Server muted':peer.deafened?'Deafened':peer.muted?'Microphone off':'In voice';
+  return h('div',{class:'voice-presence-person'+(compact?' compact':''),'data-voice-user':person.id},profileAvatar(person,'small'),h('button',{class:'voice-presence-name',type:'button',onclick:event=>showProfile(person,true,event.currentTarget)},h('strong',{},person.displayName,self?' (you)':''),!compact&&h('small',{},label)),h('span',{class:'voice-presence-state',title:label,'aria-label':label},icon(peer.deafened?'headphones':peer.muted||peer.permissions?.serverMuted?'micOff':'mic',13)),peer.cameraOn&&h('span',{class:'voice-presence-state',title:'Camera on','aria-label':'Camera on'},icon('camera',13)),peer.sharing&&h('span',{class:'voice-presence-state',title:'Sharing a screen','aria-label':'Sharing a screen'},icon('screen',13)));
+}
+function renderVoicePresenceViews(){
+  for(const node of document.querySelectorAll('[data-presence-channel]')){
+    const id=node.dataset.presenceChannel,people=peopleInVoice(id),compact=node.dataset.presenceView==='sidebar';
+    node.replaceChildren(...people.map(peer=>voicePresencePerson(peer,compact)));node.hidden=compact&&!people.length;
+    if(!compact&&!people.length){const local=voiceSnapshot.channelId===id&&voiceSnapshot.status==='connected',known=local||state.mode==='demo'||state.voicePresenceLoaded;
+      node.append(h('p',{class:'voice-presence-empty',role:'status'},known?'No one is in this voice channel yet.':state.voicePresenceError||'Checking who is in voice…'));
+    }
+  }
+  for(const node of document.querySelectorAll('[data-voice-count]')){
+    const id=node.dataset.voiceCount,people=peopleInVoice(id),known=state.mode==='demo'||state.voicePresenceLoaded||voiceSnapshot.channelId===id&&voiceSnapshot.status==='connected';
+    node.textContent=known?String(people.length):'…';node.setAttribute('aria-label',known?people.length+' people in voice':'Checking voice participants');
+  }
 }
 function voiceJoinButton(channel){
   const active=voiceSnapshot.channelId===channel.id&&['joining','connected'].includes(voiceSnapshot.status);
@@ -313,6 +432,7 @@ function renderVoiceDock(){
   if(note)voiceUi.dock.append(h('p',{class:`voice-dock-note ${failed?'error':''}`,role:'status'},note));
 }
 function renderVoice(){
+  renderVoicePresenceViews();
   const active=voiceSnapshot.status!=='idle';
   for(const buttonEl of document.querySelectorAll('[data-voice-channel]')){const here=buttonEl.dataset.voiceChannel===voiceSnapshot.channelId&&['joining','connected'].includes(voiceSnapshot.status);buttonEl.classList.toggle('active',here);const privateCall=isPrivateChannel(state.channels.find(channel=>channel.id===buttonEl.dataset.voiceChannel));buttonEl.setAttribute('aria-label',here?'Show voice room':privateCall?'Start call':'Join voice');buttonEl.replaceChildren(icon('headphones',16),document.createTextNode(here?(voiceSnapshot.status==='joining'?'Joining…':'In voice'):(privateCall?'Call':'Join voice')));}
   $('#workspace')?.classList.toggle('has-voice',active);
@@ -482,7 +602,7 @@ function landingLayout(card){
     h('div',{class:'eyebrow'},h('span',{class:'status-dot'}),'YOUR SQUAD. YOUR SERVER. YOUR GAME.'),
     h('h1',{},'Squad up.',h('br'),h('span',{},'Stay connected.')),
     h('p',{},'The lobby before the match. The highlights after it. Bring your squad together with chat, voice, camera, and screen sharing in a space you make your own.'),
-    h('div',{class:'landing-features'},h('span',{class:'pill'},icon('chat',13),'Community channels'),h('span',{class:'pill'},icon('users',13),'Voice & screen sharing'),h('span',{class:'pill'},icon('shield',13),'Quota protected')),
+    h('div',{class:'landing-features'},h('span',{class:'pill'},icon('chat',13),'Community channels'),h('span',{class:'pill'},icon('users',13),'Voice & screen sharing'),h('span',{class:'pill'},icon('shield',13),'Your community, your rules')),
     h('div',{class:'mini-chat'},avatar({displayName:'Milo',color:'#59bbaa',effect:'orbit'}),h('div',{},h('div',{class:'mini-title'},'Milo',h('span',{style:{color:'var(--muted)',fontWeight:'400',marginLeft:'9px'}},'Today')),h('p',{},'party’s here. ready for one more round? 🎮')),h('span',{class:'orbit-spark'},'✦'))
   );
   app.replaceChildren(h('main',{class:'landing'},
@@ -493,6 +613,7 @@ function landingLayout(card){
 }
 
 function renderLanding() {
+  stopVoicePresencePolling(true);closeEmojiPicker(false);
   stopPolling();
   state.mode='setup';
   const card=h('section',{class:'auth-card','aria-label':configured?'Account sign-in':'Set up GambCord'});
@@ -512,10 +633,13 @@ function renderLanding() {
   for(const [mode,label]of[['login','Sign in'],['signup','Create account']])tabs.append(h('button',{type:'button',class:state.authMode===mode?'active':'',role:'tab','aria-selected':String(state.authMode===mode),onclick:()=>{state.authMode=mode;renderLanding();}},label));
   card.append(tabs);
   const form=h('form',{novalidate:false});
-  const name=isSignup?inputField('displayName','Display name','What should we call you?',{maxLength:40,minLength:1,autocomplete:'nickname',required:true}):null;
+  const handle=isSignup?inputField('signup-handle','Username','your_username',{maxLength:24,minLength:3,pattern:'[a-z0-9_]{3,24}',autocomplete:'username',autocapitalize:'none',spellcheck:'false',required:true}):null;
+  if(handle){handle.input.addEventListener('input',()=>{handle.input.value=handle.input.value.toLowerCase();});handle.wrap.append(h('small',{class:'form-hint'},'Choose your own unique username: 3–24 lowercase letters, numbers, or underscores.'));
+  }
+  const name=isSignup?inputField('displayName','Display name (optional)','What should we call you?',{maxLength:40,autocomplete:'nickname'}):null;
   const email=inputField('email','Email address','you@example.com',{type:'email',autocomplete:'email',maxLength:254,required:true});
   const password=inputField('password','Password',isSignup?'At least 8 characters':'Your password',{type:'password',autocomplete:isSignup?'new-password':'current-password',minLength:isSignup?8:1,maxLength:128,required:true});
-  if(name)form.append(name.wrap);form.append(email.wrap,password.wrap);
+  if(handle)form.append(handle.wrap);if(name)form.append(name.wrap);form.append(email.wrap,password.wrap);
   const error=h('div',{class:'auth-error hidden',role:'alert'});
   const submit=h('button',{type:'submit',class:'button full'},isSignup?'Create your account':'Sign in',icon('arrow',16));
   form.append(error,submit);
@@ -527,9 +651,11 @@ function renderLanding() {
       await initFirebase();
       let credential;
       if(isSignup){
+        const profile={handle:handle.input.value.trim().toLowerCase(),displayName:name.input.value.trim()||handle.input.value.trim().toLowerCase()};
         credential=await state.authSdk.createUserWithEmailAndPassword(state.auth,email.input.value.trim(),password.input.value);
-        await state.authSdk.updateProfile(credential.user,{displayName:name.input.value.trim()});
         state.firebaseUser=credential.user;
+        saveRegistrationDraft(credential.user,profile);
+        try{await state.authSdk.updateProfile(credential.user,{displayName:profile.displayName});}catch{/* The selected name is also submitted to GambCord after verification. */}
         try{await state.authSdk.sendEmailVerification(credential.user);state.verificationSentAt=Date.now();}catch(mailError){toast(friendlyAuthError(mailError),true);}
         state.authBusy=false;renderVerification();
       }else{
@@ -549,7 +675,7 @@ function inputField(id,label,placeholder,options={}){
   const input=h(options.multiline?'textarea':'input',{id,placeholder,...options});
   const wrap=h('div',{class:'field'},h('label',{for:id},label),input);
   const maximum=Number(options.maxLength||options.maxlength);
-  if(maximum&&['password','displayName','profile-name','profile-handle','profile-bio','group-name'].includes(id)){
+  if(maximum&&['password','displayName','signup-handle','registration-handle','registration-name','profile-name','profile-handle','profile-bio','group-name'].includes(id)){
     const count=h('small',{class:'field-counter'},`${input.value.length} / ${maximum}`);
     input.addEventListener('input',()=>{count.textContent=`${input.value.length} / ${maximum}`;});wrap.append(count);
     if(id==='password')wrap.append(h('small',{class:'form-hint'},state.authMode==='signup'?'Use 8–128 characters. Passwords are handled by Firebase.':'Up to 128 characters. Sign in with your email address.'));
@@ -558,6 +684,7 @@ function inputField(id,label,placeholder,options={}){
 }
 
 function renderVerification(){
+  stopVoicePresencePolling(true);closeEmojiPicker(false);
   stopPolling();state.mode='verify';
   const card=h('section',{class:'auth-card'},h('div',{class:'verify-icon'},icon('mail',28)),h('h2',{},'Check your inbox.'),h('p',{},'Verify your email before entering GambCord. Open the verification link sent to ',h('span',{class:'verify-email'},state.firebaseUser?.email||'your email'),'. If it hasn’t arrived, check your spam folder or resend it below.'));
   const error=h('div',{class:'auth-error hidden',role:'alert'});
@@ -621,10 +748,38 @@ function showEmailLinkRecovery(){
   card.append(form,button('Back to sign in',()=>{history.replaceState(null,'',location.pathname+location.hash);renderLanding();},'full ghost'));landingLayout(card);
 }
 
+function renderRegistration(draft=registrationDraft(),message=''){
+  stopPolling();stopVoicePresencePolling();closeEmojiPicker(false);state.mode='register';state.capabilities={appAdmin:false};
+  const card=h('section',{class:'auth-card'},h('h2',{},'Choose your username.'),h('p',{},'Your email is verified. Choose the unique username friends will use to find you.'));
+  const handle=inputField('registration-handle','Username','your_username',{value:draft?.handle||'',required:true,minlength:3,maxlength:24,pattern:'[a-z0-9_]{3,24}',autocomplete:'username',autocapitalize:'none',spellcheck:'false'});
+  handle.input.addEventListener('input',()=>{handle.input.value=handle.input.value.toLowerCase();});
+  const name=inputField('registration-name','Display name (optional)','What should we call you?',{value:draft?.displayName||'',maxlength:40,autocomplete:'nickname'});
+  const error=h('div',{class:'auth-error'+(message?'':' hidden'),role:'alert'},message);
+  const submit=h('button',{class:'button full',type:'submit'},'Save username and continue');
+  const form=h('form',{},handle.wrap,h('p',{class:'form-hint'},'Use 3–24 lowercase letters, numbers, or underscores. If a username is taken, you can choose another one here.'),name.wrap,error,submit);
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();if(state.authBusy||!form.reportValidity())return;
+    const user=state.firebaseUser,session=state.session;if(!user?.uid)return;
+    const values={handle:handle.input.value.trim().toLowerCase(),displayName:name.input.value.trim()||handle.input.value.trim().toLowerCase()};
+    saveRegistrationDraft(user,values);state.authBusy=true;error.classList.add('hidden');setBusy(submit,true,'');
+    try{
+      await api('/v1/register',{method:'POST',body:values});
+      if(state.session!==session||state.firebaseUser?.uid!==user.uid)return;
+      clearRegistrationDraft(user);state.authBusy=false;await bootLive();
+    }catch(failure){
+      if(state.session!==session||state.firebaseUser?.uid!==user.uid)return;
+      state.authBusy=false;error.textContent=friendlyAuthError(failure);error.classList.remove('hidden');setBusy(submit,false,'Save username and continue');handle.input.focus();
+    }
+  });
+  card.append(form,h('div',{class:'auth-footer'},h('button',{class:'text-button',type:'button',onclick:signOut},'Use another account')));landingLayout(card);handle.input.focus();
+}
+
 async function bootLive(){
-  const session=++state.session;state.mode='loading';stopPolling();
+  const session=++state.session;state.mode='loading';stopPolling();stopVoicePresencePolling();closeEmojiPicker(false);
+  const draft=registrationDraft();let claiming=false;
   app.replaceChildren(h('div',{class:'boot-loading'},h('span',{class:'orbit-mark'}),h('p',{},'Opening your conversations…')));
   try{
+    if(draft){claiming=true;await api('/v1/register',{method:'POST',body:{handle:draft.handle,displayName:draft.displayName}});if(state.session!==session)return;claiming=false;clearRegistrationDraft();}
     const data=await api('/v1/bootstrap');if(state.session!==session)return;
     state.mode='live';applyBootstrapMetadata(data);
     state.serverId=state.servers[0]?.id||null;state.channelId=null;state.search='';state.backoff=0;state.nextPollAt=0;
@@ -632,12 +787,14 @@ async function bootLive(){
     if(state.invite){const code=state.invite;state.invite='';showJoinInvite(code);}
     if(state.serverId)await selectServer(state.serverId);else await selectHome();
     if(state.recoveryComplete){state.recoveryComplete=false;const dialog=openModal('Your username', 'You are securely signed in. Use your email address for future sign-ins.');dialog.body.append(h('p',{class:'recovered-handle'},`@${state.user.handle}`));dialog.footer.append(button('Continue',closeModal));}
-  }catch(err){if(state.session!==session)return;state.mode='error';const card=h('section',{class:'auth-card'},h('h2',{},'One more connection.'),h('p',{},err.message),h('div',{class:'notice'},'Your Firebase account is signed in. Check that the Worker URL, Firebase project ID, database, secrets, and allowed website origin are configured correctly.'),button('Try again',bootLive,'full','refresh'),h('div',{class:'auth-spacer'}),button('Sign out',signOut,'full secondary'));landingLayout(card);}
+  }catch(err){if(state.session!==session)return;if(claiming||err.code==='profile_required'){renderRegistration(draft,err.code==='profile_required'?'':err.message);return;}state.mode='error';const card=h('section',{class:'auth-card'},h('h2',{},'One more connection.'),h('p',{},err.message),h('div',{class:'notice'},'Your Firebase account is signed in. Check that the Worker URL, Firebase project ID, database, secrets, and allowed website origin are configured correctly.'),button('Try again',bootLive,'full','refresh'),h('div',{class:'auth-spacer'}),button('Sign out',signOut,'full secondary'));landingLayout(card);}
 }
 
 function applyBootstrapMetadata(data){
+  state.capabilities={appAdmin:data.capabilities?.appAdmin===true};
+  if(!state.capabilities.appAdmin&&modalRoot.querySelector('[data-admin-only="quota"]'))closeModal();
   if(data.privacyRevision!==undefined&&Number(data.privacyRevision)!==state.privacyRevision){state.views.clear();clearImageResources(false);}
-  state.user=data.user;state.servers=data.servers||[];state.channels=[...(data.channels||[])];state.dms=data.dms||[];state.groups=data.groups||[];if(data.blocked)state.blocked=data.blocked;state.privacyRevision=data.privacyRevision??state.privacyRevision;voiceSession?.setBlockedUsers?.(state.blocked.map(user=>user.id));state.status=data.status||state.status;state.profileCache.set(data.user.id,data.user);for(const server of state.servers)if(server.myPermissions)state.serverPermissions.set(server.id,server.myPermissions);for(const dm of state.dms)state.profileCache.set(dm.other.id,dm.other);
+  state.user=data.user;state.servers=data.servers||[];state.channels=[...(data.channels||[])];state.dms=data.dms||[];state.groups=data.groups||[];if(data.blocked)state.blocked=data.blocked;state.privacyRevision=data.privacyRevision??state.privacyRevision;voiceSession?.setBlockedUsers?.(state.blocked.map(user=>user.id));applyStatus(data.status||state.status);state.profileCache.set(data.user.id,data.user);for(const server of state.servers)if(server.myPermissions)state.serverPermissions.set(server.id,server.myPermissions);for(const dm of state.dms)state.profileCache.set(dm.other.id,dm.other);
   for(const dm of state.dms)if(!state.channels.some(channel=>channel.id===dm.id))state.channels.push({id:dm.id,serverId:null,name:dm.other.displayName,description:`Your conversation with ${dm.other.displayName}.`,kind:'dm'});
   for(const group of state.groups){for(const user of group.members||[])state.profileCache.set(user.id,user);if(!state.channels.some(channel=>channel.id===group.id))state.channels.push({id:group.id,serverId:null,name:group.name,kind:'group'});}
   const allowedChannels=new Set(state.channels.map(channel=>channel.id)),allowedServers=new Set(state.servers.map(server=>server.id));
@@ -646,6 +803,7 @@ function applyBootstrapMetadata(data){
 }
 
 function clearLocalSession(){
+  stopVoicePresencePolling(true);closeEmojiPicker(false);state.capabilities={appAdmin:false};state.pendingRegistration=null;
   stopMinecraftQueue();
   voiceSession?.leave();voiceSession?.setBlockedUsers?.([]);closeProfile(false);
   stopPolling();++state.session;++state.navigation;
@@ -654,6 +812,7 @@ function clearLocalSession(){
 }
 
 async function signOut(){
+  clearRegistrationDraft();
   const shouldSignOut=Boolean(state.auth&&state.firebaseUser);
   clearLocalSession();state.firebaseUser=null;state.authBusy=false;
   if(shouldSignOut){try{await state.authSdk.signOut(state.auth);}catch(error){toast(friendlyAuthError(error),true);}}
@@ -669,6 +828,7 @@ function demoRoles(serverId){
 }
 
 function seedDemo(){
+  state.capabilities={appAdmin:false};
   const createdAt=Date.now()-140*86400000;
   const me={id:'demo-you',handle:'you',displayName:'You',color:'#8b7cf6',bio:'Making a little space for my favourite people. ✦',avatarUrl:'',bannerUrl:'',effect:'orbit',createdAt};
   const sam={id:'demo-sam',handle:'sam',displayName:'Sam Chen',color:'#6f9ce0',bio:'Building things, collecting ideas, and keeping the good conversations going.',avatarUrl:'',bannerUrl:'',effect:'none',createdAt};
@@ -717,6 +877,7 @@ function seedDemo(){
 }
 
 function startDemo(){
+  stopVoicePresencePolling(true);closeEmojiPicker(false);
   stopMinecraftQueue();
   voiceSession?.leave();voiceSession?.setBlockedUsers?.([]);closeProfile(false);
   clearImageResources();state.uploading.clear();
@@ -774,7 +935,7 @@ function renderShell(){
 function renderRail(){
   const rail=$('#server-rail');if(!rail)return;const list=h('div',{class:'server-list'});
   for(const server of state.servers)list.append(h('button',{class:`server-button ${state.serverId===server.id?'active':''}`,style:{background:safeColor(server.color)},title:server.name,'aria-label':server.name,'aria-current':state.serverId===server.id?'page':undefined,onclick:()=>selectServer(server.id),oncontextmenu:event=>{event.preventDefault();serverMenu(event,server);}},serverIcon(server)));
-  rail.replaceChildren(h('button',{class:`rail-home ${!state.serverId&&state.homeView!=='queue'?'active':''}`,title:'Friends and direct messages','aria-label':'GambCord home',onclick:selectHome,oncontextmenu:event=>{event.preventDefault();openContextMenu(event,[{label:'Friends',icon:'users',action:selectHome},{label:'Your profile',icon:'star',action:()=>showProfile(state.user)},{label:'Appearance',icon:'palette',action:showThemes}]);}},h('img',{src:'./assets/gambcord.svg',alt:''})),h('button',{class:`server-button rail-minecraft ${queueVisible()?'active':''} ${queueActive()?'queue-running':''}`,title:queueActive()?'Minecraft queue · '+(minecraftSnapshot.status==='matched'?'In party':'Searching'):'Minecraft queue','aria-label':'Open Minecraft queue',onclick:selectMinecraftQueue},icon('gamepad',23)),h('div',{class:'rail-divider'}),list,h('button',{class:'server-button add',title:'Add a server','aria-label':'Create or join a server',onclick:showAddServer},icon('plus',22)),h('div',{class:'rail-bottom'},iconButton('palette','Custom themes',showThemes),iconButton('shield','Usage and quota protection',showUsage),iconButton('info','About GambCord',showAbout)));
+  rail.replaceChildren(h('button',{class:`rail-home ${!state.serverId&&state.homeView!=='queue'?'active':''}`,title:'Friends and direct messages','aria-label':'GambCord home',onclick:selectHome,oncontextmenu:event=>{event.preventDefault();openContextMenu(event,[{label:'Friends',icon:'users',action:selectHome},{label:'Your profile',icon:'star',action:()=>showProfile(state.user)},{label:'Appearance',icon:'palette',action:showThemes}]);}},h('img',{src:'./assets/gambcord.svg',alt:''})),h('button',{class:`server-button rail-minecraft ${queueVisible()?'active':''} ${queueActive()?'queue-running':''}`,title:queueActive()?'Minecraft queue · '+(minecraftSnapshot.status==='matched'?'In party':'Searching'):'Minecraft queue','aria-label':'Open Minecraft queue',onclick:selectMinecraftQueue},icon('gamepad',23)),h('div',{class:'rail-divider'}),list,h('button',{class:'server-button add',title:'Add a server','aria-label':'Create or join a server',onclick:showAddServer},icon('plus',22)),h('div',{class:'rail-bottom'},iconButton('palette','Custom themes',showThemes),isAppAdmin()&&iconButton('shield','Usage and quota protection',showUsage),iconButton('info','About GambCord',showAbout)));
 }
 function renderSidebar(){
   const sidebar=$('#sidebar');if(!sidebar)return;const server=currentServer();
@@ -790,7 +951,7 @@ function renderSidebar(){
     if(can('manageChannels',null,server.id))voiceTitle.append(iconButton('plus','Create a voice channel',()=>showCreateChannel('voice')));scroll.append(voiceTitle);
     const voiceChannels=state.channels.filter(c=>c.serverId===server.id&&c.kind==='voice'&&can('viewChannel',c));
     if(!voiceChannels.length)scroll.append(h('p',{class:'sidebar-empty'},'Create a voice channel for your squad.'));
-    for(const channel of voiceChannels)scroll.append(channelButton(channel));
+    for(const channel of voiceChannels)scroll.append(h('div',{class:'voice-channel-entry'},channelButton(channel),h('div',{class:'voice-presence-list','data-presence-channel':channel.id,'data-presence-view':'sidebar','aria-label':'People in '+channel.name})));
     scroll.append(h('div',{class:'channel-section-title',style:{marginTop:'24px'}},h('span',{},'YOUR PEOPLE')),h('button',{class:'channel-button',onclick:selectHome},icon('users',18),h('span',{class:'channel-label'},'Friends & messages'),state.incoming.length>0&&h('span',{class:'badge'},state.incoming.length)));
     scroll.append(queueNavigationButton());
     if(can('manageServer',null,server.id)||can('manageRoles',null,server.id)||can('banMembers',null,server.id)||can('manageChannels',null,server.id)||can('timeoutMembers',null,server.id)||can('kickMembers',null,server.id))scroll.append(h('button',{class:'channel-button',onclick:()=>showServerSettings()},icon('shield',18),h('span',{class:'channel-label'},'Server settings')));
@@ -804,21 +965,22 @@ function renderSidebar(){
     if(!state.groups.length)scroll.append(h('p',{class:'sidebar-empty'},'Create a group and invite your friends.'));
     scroll.append(h('p',{class:'caption',style:{fontSize:'9px',padding:'13px 9px',lineHeight:'1.8'}},state.metadataLoading?'Refreshing your orbit…':'Open Home or refresh to discover new friends and conversations.'));
   }
-  const status=h('button',{class:'sidebar-status',id:'sidebar-status',onclick:showUsage});
+  const status=isAppAdmin()?h('button',{class:'sidebar-status',id:'sidebar-status',onclick:showUsage}):null;
   const userPanel=h('div',{class:'user-panel'},profileAvatar(state.user,'small'),h('div',{class:'user-details'},h('strong',{},state.user.displayName),h('span',{},`@${state.user.handle}`)),iconButton('settings','User settings',showSettings));
-  sidebar.replaceChildren(title,scroll,status,userPanel);renderStatus();
+  sidebar.replaceChildren(...[title,scroll,status,userPanel].filter(Boolean));renderStatus();syncVoicePresenceWatch();renderVoicePresenceViews();
 }
 function channelButton(channel){
   const locked=(state.overrides.get(channel.id)||[]).some(o=>(o.deny||[]).includes('viewChannel'))||channel.permissions?.sendMessages===false;
-  return h('div',{class:'channel-row'},h('button',{class:`channel-button ${state.channelId===channel.id?'active':''}`,onclick:()=>selectChannel(channel.id),oncontextmenu:event=>{event.preventDefault();channelMenu(event,channel);},'aria-current':state.channelId===channel.id?'page':undefined},icon(channel.kind==='voice'?'headphones':locked?'lock':'hash',18),h('span',{class:'channel-label'},channel.name)),iconButton('more',`Options for ${channel.kind==='voice'?'':'#'}${channel.name}`,event=>channelMenu(event,channel)));
+  return h('div',{class:'channel-row'},h('button',{class:`channel-button ${state.channelId===channel.id?'active':''}`,onclick:()=>selectChannel(channel.id),oncontextmenu:event=>{event.preventDefault();channelMenu(event,channel);},'aria-current':state.channelId===channel.id?'page':undefined},icon(channel.kind==='voice'?'headphones':locked?'lock':'hash',18),h('span',{class:'channel-label'},channel.name),channel.kind==='voice'&&h('span',{class:'voice-channel-count','data-voice-count':channel.id,'aria-label':'Checking voice participants'},'…')),iconButton('more',`Options for ${channel.kind==='voice'?'':'#'}${channel.name}`,event=>channelMenu(event,channel)));
 }
 function renderStatus(){
-  const node=$('#sidebar-status');if(!node)return;const status=state.status||{};
+  const node=$('#sidebar-status');if(!node)return;if(!isAppAdmin()){node.remove();return;}const status=state.status||{};
   const mode=state.mode==='demo'?'Local demo':status.mode==='backup'?'Backup active':'Quota guard active';const detail=state.mode==='demo'?'Explore freely · no cloud usage':status.mode==='backup'?'Cloudflare D1 is carrying the chat':'Firebase + D1 · protected together';
   node.replaceChildren(h('span',{class:`status-dot ${state.mode==='demo'?'gray':status.mode==='backup'?'amber':''}`}),h('span',{},h('strong',{},mode),h('br'),detail),icon('chevron',12));
 }
 function demoBanner(){return h('div',{class:'demo-banner'},h('strong',{},'LOCAL DEMO'),h('span',{class:'demo-detail'},'Sample people · changes stay in this tab'),h('button',{class:'text-button',onclick:exitDemo},configured?'Sign in':'Set up your own'));}
 function renderMain(){
+  closeEmojiPicker(false);
   const main=$('#main-region');if(!main)return;const channel=currentChannel();
   if(!channel){if(!state.serverId&&state.homeView==='queue')renderMinecraftQueue();else if(!state.serverId)renderFriends();else renderEmptyWorkspace();return;}
   if(channel.kind==='voice'){renderVoiceChannel(channel,main);return;}
@@ -906,7 +1068,7 @@ async function loadMessages(older=false){
     const hadError=Boolean(view.error);view.error='';state.backoff=0;state.nextPollAt=0;
     if(data.permissions){const target=state.channels.find(c=>c.id===channelId);if(target){const changed=JSON.stringify(target.permissions)!==JSON.stringify(data.permissions);target.permissions=data.permissions;if(changed&&state.channelId===channelId){renderComposer();if(data.unchanged)renderMessages(false);}}}
     if(data.privacyRevision!==undefined){if(Number(data.privacyRevision)!==state.privacyRevision){for(const id of state.views.keys())if(id!==channelId)state.views.delete(id);clearImageResources(false);}state.privacyRevision=data.privacyRevision;view.privacyRevision=data.privacyRevision;}
-    if(data.status){state.status=data.status;renderStatus();}
+    if(data.status){applyStatus(data.status);renderStatus();}
     if(!data.unchanged){
       const incoming=data.messages||[];
       // A channel revision covers edits and deletions anywhere in its history.
@@ -984,11 +1146,11 @@ function renderMessage(message){
   if(!message.deleted&&message.media){const media=renderMedia(message.media);if(media)content.append(media);}
   if(!message.deleted){
     const reactions=h('div',{class:'reaction-row'});
-    for(const reaction of message.reactions||[]){if(!REACTION_EMOJI.includes(reaction.emoji)||reaction.count<1)continue;reactions.append(h('button',{class:`reaction ${reaction.me?'active':''}`,type:'button',disabled:!can('react'),'aria-label':`${reaction.me?'Remove':'Add'} ${reaction.emoji} reaction, ${reaction.count} ${reaction.count===1?'person':'people'}`,'aria-pressed':String(Boolean(reaction.me)),onclick:()=>reactToMessage(message,reaction.emoji,!reaction.me)},reaction.emoji,h('span',{},reaction.count)));}
-    if((message.reactions||[]).length&&can('react'))reactions.append(h('button',{class:'reaction add',type:'button','aria-label':'Add another reaction',onclick:()=>showReactionPicker(message)},icon('smile',13)));
+    for(const reaction of message.reactions||[]){if(!REACTION_EMOJI.has(reaction.emoji)||reaction.count<1)continue;reactions.append(h('button',{class:`reaction ${reaction.me?'active':''}`,type:'button',disabled:!can('react'),'aria-label':`${reaction.me?'Remove':'Add'} ${reaction.emoji} reaction, ${reaction.count} ${reaction.count===1?'person':'people'}`,'aria-pressed':String(Boolean(reaction.me)),onclick:()=>reactToMessage(message,reaction.emoji,!reaction.me)},reaction.emoji,h('span',{},reaction.count)));}
+    if((message.reactions||[]).length&&can('react'))reactions.append(h('button',{class:'reaction add',type:'button','aria-label':'Add another reaction',onclick:event=>showReactionPicker(message,event.currentTarget)},icon('smile',13)));
     if(reactions.children.length)content.append(reactions);
     const actions=h('div',{class:'message-actions'});
-    if(can('react'))actions.append(iconButton('smile','React to message',()=>showReactionPicker(message)));
+    if(can('react'))actions.append(iconButton('smile','React to message',event=>showReactionPicker(message,event.currentTarget)));
     if(author.id===state.user.id&&can('sendMessages'))actions.append(iconButton('edit','Edit message',()=>editMessage(message,content)));
     actions.append(iconButton('more','Message options',event=>messageMenu(event,message)));article.append(actions);
   }
@@ -1108,20 +1270,23 @@ async function attachImage(file,channelId=state.channelId){
 }
 function uploadMedia(metadata){
   const id=metadata.attachmentId;if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,150}$/.test(id))return null;
-  const container=h('div',{class:'message-media uploaded-media'}),status=h('p',{class:'upload-status',role:'status'},'Loading image…'),image=h('img',{alt:metadata.name||'Uploaded image',loading:'lazy'});
+  const isGif=metadata.mime==='image/gif';
+  const container=h('div',{class:'message-media uploaded-media '+(isGif?'message-media-gif':'message-media-image')}),status=h('p',{class:'upload-status',role:'status'},'Loading image…'),image=h('img',{alt:metadata.name||(isGif?'Uploaded GIF':'Uploaded image'),loading:'lazy'});
+  const original=h('a',{class:'message-media-link',target:'_blank',rel:'noopener noreferrer','aria-label':isGif?'Open GIF':'Open image'},image);
   const session=state.session;
   const load=async()=>{
-    try{const url=await uploadedImageUrl(id);if(state.session!==session||!container.isConnected)return;image.src=url;status.remove();}
+    try{const url=await uploadedImageUrl(id);if(state.session!==session||!container.isConnected)return;image.src=url;original.href=url;status.remove();}
     catch(error){if(state.session!==session||!container.isConnected)return;status.replaceChildren(document.createTextNode(error.message||'Image unavailable.'),button('Retry image',load,'small ghost'));}
   };
-  const download=button('Download image',async()=>{try{const url=await uploadedImageUrl(id);if(state.session!==session)return;const link=h('a',{href:url,download:metadata.name||'gambcord-image'});document.body.append(link);link.click();link.remove();}catch(error){toast(error.message,true);}},'text-button');
+  const download=iconButton('download',isGif?'Download GIF':'Download image',async()=>{try{const url=await uploadedImageUrl(id);if(state.session!==session)return;const link=h('a',{href:url,download:metadata.name||'gambcord-image'});document.body.append(link);link.click();link.remove();}catch(error){toast(error.message,true);}},'media-action');
   image.addEventListener('error',()=>{if(image.src){status.textContent='This image could not be displayed.';container.prepend(status);}});
-  container.append(status,image,h('div',{class:'media-caption'},icon('image',12),metadata.mime==='image/gif'?'GIF':'IMAGE',download));
+  container.append(status,original,download);
   queueMicrotask(()=>{if(!container.isConnected)return;if(typeof IntersectionObserver==='function'){if(!imageObserver)imageObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){const action=pendingImageLoads.get(entry.target);pendingImageLoads.delete(entry.target);imageObserver.unobserve(entry.target);action?.();}},{rootMargin:'300px'});pendingImageLoads.set(container,load);imageObserver.observe(container);}else load();});
   return container;
 }
 
 function renderComposer(){
+  if(activeEmojiPicker?.mode==='message')closeEmojiPicker(false);
   const wrap=$('#composer-wrap'),channel=currentChannel();if(!wrap||!channel||channel.kind==='voice')return;
   if(channel.kind==='dm'&&isBlocked(state.dms.find(dm=>dm.id===channel.id)?.other?.id)){wrap.replaceChildren(h('div',{class:'composer-lock'},icon('ban',17),'You blocked this person. Unblock them from Friends to continue.'));return;}
   if(!can('sendMessages')){wrap.replaceChildren(h('div',{class:'composer-lock'},icon(isTimedOut()?'clock':'lock',17),isTimedOut()?`You are timed out until ${new Date(memberFor(state.user.id)?.timeoutUntil).toLocaleString()}.`:'Your roles do not allow you to send messages in this channel.'));return;}
@@ -1130,7 +1295,7 @@ function renderComposer(){
   const attach=iconButton('image','Upload an image or GIF',()=>chooseImage());attach.disabled=!can('embedLinks');if(attach.disabled)attach.title='Your roles do not allow media embeds';
   const gif=h('button',{class:'icon-button gif-button',type:'button',title:'Choose a GIF','aria-label':'Send a GIF',disabled:!can('embedLinks')||state.uploading.has(channel.id),onclick:showGifPicker},'GIF');
   const video=iconButton('film','Attach a video link',()=>showMediaPicker('video'));video.disabled=!can('embedLinks');
-  const form=h('form',{class:'composer'},attach,textarea,gif,video,iconButton('smile','Add an emoji',()=>toggleEmojiPicker(textarea)),send);
+  const form=h('form',{class:'composer'},attach,textarea,gif,video,iconButton('smile','Add an emoji',event=>toggleEmojiPicker(textarea,event.currentTarget)),send);
   const counter=h('span',{class:'composer-counter',id:'composer-counter'},`${textarea.value.length} / ${MAX_MESSAGE}`);
   const footer=h('div',{class:'composer-footer'},h('span',{class:'composer-tip'},h('strong',{},'Enter'),' to send · ',h('strong',{},'Shift + Enter'),' for a new line'),h('span',{},'Good games start with good company.'),counter);
   form.addEventListener('submit',event=>{event.preventDefault();sendMessage();});
@@ -1140,7 +1305,7 @@ function renderComposer(){
   form.addEventListener('dragover',event=>{if(event.dataTransfer?.types?.includes('Files')){event.preventDefault();form.classList.add('upload-drag');}});form.addEventListener('dragleave',()=>form.classList.remove('upload-drag'));form.addEventListener('drop',event=>{form.classList.remove('upload-drag');acceptFiles(event);});textarea.addEventListener('paste',acceptFiles);
   const attachment=state.mediaDrafts.get(channel.id),tenor=attachment?.kind==='gif'?findTenorGif(attachment.url):null;
   const attachmentLabel=attachment?.kind==='gif'||attachment?.mime==='image/gif'?'GIF ready to send':attachment?.kind==='upload'?'Image ready to send':'Video ready to embed';
-  const draft=state.uploading.has(channel.id)?h('div',{class:'attachment-draft'},h('span',{class:'spinner'}),h('strong',{},'Uploading image…')):attachment?h('div',{class:'attachment-draft'},tenor?h('img',{class:'gif-draft-preview',src:tenor.url,alt:tenor.title,referrerpolicy:'no-referrer'}):icon(['upload','gif','image'].includes(attachment.kind)?'image':'film',23),h('div',{},h('strong',{},attachmentLabel),h('p',{},tenor?`${tenor.title} · Via Tenor`:attachment.name||attachment.url)),iconButton('close','Remove attachment',()=>removeDraftAttachment(channel.id))):null;
+  const draft=state.uploading.has(channel.id)?h('div',{class:'attachment-draft'},h('span',{class:'spinner'}),h('strong',{},'Uploading image…')):attachment?h('div',{class:'attachment-draft'},tenor?h('img',{class:'gif-draft-preview',src:tenor.url,alt:tenor.title,referrerpolicy:'no-referrer'}):icon(['upload','gif','image'].includes(attachment.kind)?'image':'film',23),h('div',{},h('strong',{},attachmentLabel),h('p',{},tenor?tenor.title:attachment.name||attachment.url)),iconButton('close','Remove attachment',()=>removeDraftAttachment(channel.id))):null;
   wrap.replaceChildren(...[draft,form,footer,h('div',{class:'composer-error',id:'composer-error',role:'alert'})].filter(Boolean));
 }
 async function sendMessage(){
@@ -1160,7 +1325,7 @@ async function sendMessage(){
       const messages=state.demoMessages.get(channelId)||[];if(!messages.some(m=>m.id===message.id))messages.push(message);state.demoMessages.set(channelId,messages);state.demoRevisions.set(channelId,(state.demoRevisions.get(channelId)||0)+1);data={message,status:state.status};
     }else data=await api(`/v1/channels/${encodeURIComponent(channelId)}/messages`,{method:'POST',body:pending});
     if(state.session!==session)return;state.lastSentAt=Date.now();state.sendPending.delete(channelId);
-    if(data.status){state.status=data.status;renderStatus();}
+    if(data.status){applyStatus(data.status);renderStatus();}
     const view=viewFor(channelId),existing=view.messages.findIndex(m=>m.id===data.message.id);if(existing>=0)view.messages[existing]=data.message;else view.messages.push(data.message);view.loaded=true;view.revision=-1;
     if(state.drafts.get(channelId)?.trim()===body||state.channelId===channelId&&textarea.value.trim()===body)state.drafts.set(channelId,'');
     if(JSON.stringify(state.mediaDrafts.get(channelId)||null)===JSON.stringify(media))state.mediaDrafts.delete(channelId);
@@ -1171,12 +1336,51 @@ async function sendMessage(){
 
 function showComposerError(message){const node=$('#composer-error');if(node)node.textContent=message;}
 
-function toggleEmojiPicker(textarea){
-  const existing=$('.emoji-picker');if(existing){existing.remove();textarea.focus();return;}
-  const picker=h('div',{class:'emoji-picker',role:'dialog','aria-label':'Choose an emoji'},h('div',{class:'eyebrow'},'A LITTLE MORE EXPRESSION'));
-  const grid=h('div',{class:'emoji-grid'});
-  for(const emoji of ['✦','👋','✨','😂','❤️','🔥','🎉','👍','🤝','😊','🎮','☀️','👀','💯','🚀','💡','🙌','🥳','💛','☕','🌙','🫶','🌱','🤔'])grid.append(h('button',{type:'button','aria-label':`Insert ${emoji}`,onclick:()=>{const start=textarea.selectionStart,end=textarea.selectionEnd;const next=textarea.value.slice(0,start)+emoji+textarea.value.slice(end);if(next.length>MAX_MESSAGE)return;textarea.value=next;textarea.dispatchEvent(new Event('input'));picker.remove();textarea.focus();textarea.setSelectionRange(start+emoji.length,start+emoji.length);}},emoji));
-  picker.append(grid);$('#composer-wrap').append(picker);
+let activeEmojiPicker=null;
+function closeEmojiPicker(restoreFocus=true){
+  const active=activeEmojiPicker;if(!active)return;activeEmojiPicker=null;
+  active.picker.dispose();active.node.remove();
+  active.anchor?.setAttribute?.('aria-expanded','false');
+  if(restoreFocus&&active.returnFocus?.isConnected)active.returnFocus.focus({preventScroll:true});
+}
+function positionEmojiPicker(){
+  const active=activeEmojiPicker;if(!active)return;
+  if(!active.isAvailable()||!active.anchor?.isConnected){closeEmojiPicker(false);return;}
+  const viewport=window.visualViewport,width=viewport?.width||window.innerWidth,height=viewport?.height||window.innerHeight;
+  const offsetLeft=viewport?.offsetLeft||0,offsetTop=viewport?.offsetTop||0,gap=12;
+  active.node.style.maxHeight=Math.max(160,height-gap*2)+'px';
+  const rect=active.anchor.getBoundingClientRect(),panelWidth=active.node.offsetWidth||Math.min(372,width-gap*2),panelHeight=active.node.offsetHeight||Math.min(490,height-gap*2);
+  const left=Math.max(offsetLeft+gap,Math.min(rect.right-panelWidth,offsetLeft+width-panelWidth-gap));
+  const above=rect.top-panelHeight-8;
+  const top=above>=offsetTop+gap?above:Math.max(offsetTop+gap,Math.min(rect.bottom+8,offsetTop+height-panelHeight-gap));
+  active.node.style.left=left+'px';active.node.style.top=top+'px';
+}
+function openEmojiPicker(anchor,{mode='message',isAvailable=()=>true,onSelect}={}){
+  if(!anchor?.isConnected||!isAvailable())return;
+  if(activeEmojiPicker?.anchor===anchor){closeEmojiPicker();return;}
+  closeEmojiPicker(false);closeProfile(false);closeContextMenu();
+  const node=h('div',{class:'emoji-popover',role:'dialog','aria-modal':'false','aria-label':mode==='reaction'?'Choose a reaction':'Choose an emoji'});
+  const picker=createEmojiPicker({document,mode,storageKey:'gambcord.emoji.recents.v1:'+state.user?.id,
+    isAvailable:()=>activeEmojiPicker?.node===node&&node.isConnected&&isAvailable(),
+    onClose:()=>closeEmojiPicker(),
+    onSelect:(emoji,entry)=>{if(activeEmojiPicker?.node!==node||!isAvailable()){closeEmojiPicker(false);return;}onSelect(emoji,entry);}
+  });
+  node.append(picker);document.body.append(node);anchor.setAttribute('aria-expanded','true');anchor.setAttribute('aria-haspopup','dialog');
+  activeEmojiPicker={node,picker,anchor,returnFocus:anchor,mode,isAvailable};
+  node.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeEmojiPicker();}});
+  positionEmojiPicker();picker.focusSearch();
+}
+function toggleEmojiPicker(textarea,anchor=document.activeElement){
+  const channelId=state.channelId,session=state.session;
+  if(!textarea?.isConnected||!channelId||!can('sendMessages'))return;
+  const start=textarea.selectionStart??textarea.value.length,end=textarea.selectionEnd??start;
+  openEmojiPicker(anchor,{mode:'message',isAvailable:()=>state.session===session&&state.channelId===channelId&&textarea.isConnected&&can('sendMessages')&&!textarea.disabled,
+    onSelect:emoji=>{
+      const next=textarea.value.slice(0,start)+emoji+textarea.value.slice(end);
+      if(next.length>MAX_MESSAGE){toast('There is no room for that emoji in this message.',true);return;}
+      textarea.value=next;textarea.dispatchEvent(new Event('input',{bubbles:true}));closeEmojiPicker(false);textarea.focus();textarea.setSelectionRange(start+emoji.length,start+emoji.length);
+    }
+  });
 }
 
 function editMessage(message,container){
@@ -1194,7 +1398,7 @@ function editMessage(message,container){
     try{
       let updated;
       if(state.mode==='demo'){updated={...message,body:text,editedAt:Date.now()};const items=state.demoMessages.get(message.channelId)||[];const index=items.findIndex(m=>m.id===message.id);if(index>=0)items[index]=updated;state.demoRevisions.set(message.channelId,(state.demoRevisions.get(message.channelId)||0)+1);}
-      else{const data=await api(`/v1/channels/${encodeURIComponent(message.channelId)}/messages/${encodeURIComponent(message.id)}`,{method:'PATCH',body:{body:text}});updated=data.message;if(data.status){state.status=data.status;renderStatus();}}
+      else{const data=await api(`/v1/channels/${encodeURIComponent(message.channelId)}/messages/${encodeURIComponent(message.id)}`,{method:'PATCH',body:{body:text}});updated=data.message;if(data.status){applyStatus(data.status);renderStatus();}}
       if(state.session!==session)return;state.lastSentAt=Date.now();const view=viewFor(message.channelId);view.messages=view.messages.map(m=>m.id===message.id?updated:m);view.revision=-1;if(state.channelId===message.channelId)renderMessages(false);
     }catch(err){error.textContent=err.message;save.disabled=false;}
   });
@@ -1208,7 +1412,7 @@ function deleteMessage(message){
   dialog.submit('Delete message',async()=>{
     if(Date.now()-state.lastSentAt<2000)throw new Error('Give it a moment — message actions are spaced at least 2 seconds apart.');
     if(state.mode==='demo'){const items=state.demoMessages.get(message.channelId)||[];const index=items.findIndex(m=>m.id===message.id);if(index>=0)items[index]={...items[index],body:'',deleted:true,editedAt:Date.now()};state.demoRevisions.set(message.channelId,(state.demoRevisions.get(message.channelId)||0)+1);}
-    else{const data=await api(`/v1/channels/${encodeURIComponent(message.channelId)}/messages/${encodeURIComponent(message.id)}`,{method:'DELETE'});if(data.status){state.status=data.status;renderStatus();}}
+    else{const data=await api(`/v1/channels/${encodeURIComponent(message.channelId)}/messages/${encodeURIComponent(message.id)}`,{method:'DELETE'});if(data.status){applyStatus(data.status);renderStatus();}}
     if(state.session!==session)return;state.lastSentAt=Date.now();const view=viewFor(message.channelId);view.messages=view.messages.map(m=>m.id===message.id?{...m,body:'',media:null,reactions:[],deleted:true,editedAt:Date.now()}:m);view.revision=-1;if(state.channelId===message.channelId)renderMessages(false);toast('Message deleted.');
   },undefined,true);
 }
@@ -1223,6 +1427,7 @@ function closeModal(){
 }
 
 function openModal(title,subtitle='',wide=false){
+  closeEmojiPicker(false);
   closeProfile(false);closeModal();previousModalFocus=document.activeElement;
   const overlay=h('div',{class:'modal-overlay'});
   const titleId=`dialog-title-${uuid()}`;
@@ -1364,7 +1569,7 @@ function showBlockedUsers(){closeModal();state.friendsTab='blocked';selectHome()
 function showSettings(){
   const dialog=openModal('Make this space yours.','Your profile, your appearance, your orbit.');
   const profile=h('div',{class:'settings-profile'},profileAvatar(state.user,'large'),h('div',{},h('strong',{},state.user.displayName),h('p',{},`@${state.user.handle}`),h('p',{},state.mode==='demo'?'Local demo profile':state.firebaseUser?.email||'')));
-  dialog.body.append(profile,h('div',{class:'settings-row'},h('div',{},h('strong',{},'Blocked accounts'),h('p',{},'Manage people you have blocked.')),button('View blocked',showBlockedUsers,'small secondary','ban')),h('div',{class:'settings-row'},h('div',{},h('strong',{},'Your profile'),h('p',{},'Name, bio, avatar, banner, and profile effects.')),button('Edit profile',showEditProfile,'small secondary')),h('div',{class:'settings-row'},h('div',{},h('strong',{},'Custom themes'),h('p',{},'Pick a palette or create and share your own.')),button('Appearance',showThemes,'small secondary','palette')),h('div',{class:'settings-row'},h('div',{},h('strong',{},'Usage & protection'),h('p',{},'View the shared database budget and fallback.')),button('View',showUsage,'small secondary')),h('div',{class:'settings-row'},h('div',{},h('strong',{},state.mode==='demo'?'Finish exploring':'Sign out'),h('p',{},'Loaded messages and unsent drafts will be cleared.')),button(state.mode==='demo'?'Exit demo':'Sign out',state.mode==='demo'?exitDemo:signOut,'small secondary','logout')));
+  dialog.body.append(profile,h('div',{class:'settings-row'},h('div',{},h('strong',{},'Blocked accounts'),h('p',{},'Manage people you have blocked.')),button('View blocked',showBlockedUsers,'small secondary','ban')),h('div',{class:'settings-row'},h('div',{},h('strong',{},'Your profile'),h('p',{},'Name, bio, avatar, banner, and profile effects.')),button('Edit profile',showEditProfile,'small secondary')),h('div',{class:'settings-row'},h('div',{},h('strong',{},'Custom themes'),h('p',{},'Pick a palette or create and share your own.')),button('Appearance',showThemes,'small secondary','palette')),isAppAdmin()&&h('div',{class:'settings-row'},h('div',{},h('strong',{},'Usage & protection'),h('p',{},'View the shared database budget and fallback.')),button('View',showUsage,'small secondary')),h('div',{class:'settings-row'},h('div',{},h('strong',{},state.mode==='demo'?'Finish exploring':'Sign out'),h('p',{},'Loaded messages and unsent drafts will be cleared.')),button(state.mode==='demo'?'Exit demo':'Sign out',state.mode==='demo'?exitDemo:signOut,'small secondary','logout')));
   dialog.footer.append(h('span',{class:'caption'},`GambCord v${APP_VERSION}`),button('Done',closeModal,'secondary'));
 }
 
@@ -1402,7 +1607,8 @@ function showEditProfile(){
 }
 
 async function showUsage(){
-  const dialog=openModal('Room for more conversation.','A shared guard helps keep the project within its free database allowance.',true);
+  if(!isAppAdmin())return;
+  const dialog=openModal('Room for more conversation.','A shared guard helps keep the project within its free database allowance.',true);dialog.modal.setAttribute('data-admin-only','quota');
   const body=h('div');dialog.body.append(body);
   const render=()=>{
     const status=state.status||{};const demo=state.mode==='demo';const backup=status.mode==='backup';
@@ -1419,7 +1625,7 @@ async function showUsage(){
     );
   };
   render();dialog.footer.append(button('Got it',closeModal,'secondary'));
-  if(state.mode==='live')try{const data=await api('/v1/status');if(dialog.modal.isConnected){state.status=data.status;render();renderStatus();}}catch(error){if(dialog.modal.isConnected)body.append(h('p',{class:'modal-error'},`Could not refresh usage: ${error.message}`));}
+  if(state.mode==='live')try{const data=await api('/v1/status');if(dialog.modal.isConnected&&isAppAdmin()){applyStatus(data.status);render();renderStatus();}}catch(error){if(error.code==='app_admin_required'){state.capabilities={appAdmin:false};applyStatus(state.status);if(dialog.modal.isConnected)closeModal();renderRail();renderSidebar();return;}if(dialog.modal.isConnected)body.append(h('p',{class:'modal-error'},`Could not refresh usage: ${error.message}`));}
 }
 
 function showSetupGuide(){
@@ -1606,6 +1812,8 @@ function renderVoiceChannel(channel,main){
   main.replaceChildren(h('header',{class:'channel-header'},iconButton('menu','Open navigation',()=>toggleSidebar(true),'mobile-menu'),icon('headphones',23),h('h2',{},channel.name),h('span',{class:'channel-description'},channel.description||'A dedicated room for your squad'),h('div',{class:'header-actions'},iconButton('more','Voice channel options',event=>channelMenu(event,channel)))));
   if(state.mode==='demo')main.append(demoBanner());
   main.append(h('section',{class:'voice-channel-home'},h('div',{class:'voice-channel-mark'},icon('headphones',44)),h('span',{class:'eyebrow'},'VOICE CHANNEL'),h('h1',{},channel.name),h('p',{},channel.description||'Join your squad for microphone chat, camera, and screen sharing.'),h('div',{class:'voice-channel-features'},h('span',{},icon('mic',15),'Voice'),h('span',{},icon('camera',15),'Camera'),h('span',{},icon('screen',15),'Screen share')),voiceJoinButton(channel),h('p',{class:'caption'},state.mode==='demo'?'The local demo does not connect calls. Configure the backend to use this channel.':joined?'Your live call controls are in the dock. Your microphone starts muted.':'Up to 6 people. Your microphone and camera start off.')));
+  const people=h('section',{class:'voice-channel-people','aria-label':'People in this voice channel'},h('h2',{},'In voice',h('span',{class:'voice-channel-count','data-voice-count':channel.id},'…')),h('div',{'data-presence-channel':channel.id,'data-presence-view':'room'}));
+  $('.voice-channel-home',main)?.append(people);renderVoicePresenceViews();
 }
 
 /* Compact, nonmodal profile cards. Dismissal invalidates pending profile reads. */
@@ -1772,18 +1980,18 @@ function mediaDescriptor(media){
 function renderMedia(metadata){
   if(metadata?.kind==='upload')return uploadMedia(metadata);
   const media=mediaDescriptor(metadata);if(!media)return null;
-  const container=h('div',{class:'message-media'}),kind=media.kind,tenor=kind==='gif'?findTenorGif(media.url):null;
+  const kind=media.kind,tenor=kind==='gif'?findTenorGif(media.url):null,container=h('div',{class:'message-media '+(kind==='gif'?'message-media-gif':kind==='image'?'message-media-image':'message-media-video')});
   if(kind==='gif'||kind==='image'){
     const img=h('img',{src:media.url,alt:tenor?.title||(kind==='gif'?'Shared GIF':'Shared image'),loading:'lazy',referrerpolicy:'no-referrer'});
-    img.addEventListener('error',()=>{img.replaceWith(h('div',{class:'notice neutral',style:{margin:'0',border:'0'}},'This image could not be loaded. The original link is still available below.'));});container.append(img);
+    img.addEventListener('error',()=>{img.replaceWith(h('span',{class:'media-load-error'},'This image could not be loaded. Open the original.'));});container.append(h('a',{class:'message-media-link',href:media.url,target:'_blank',rel:'noopener noreferrer nofollow',referrerpolicy:'no-referrer',title:tenor?'Open GIF · Tenor':kind==='gif'?'Open GIF':'Open image','aria-label':tenor?'Open '+tenor.title+' from Tenor':kind==='gif'?'Open GIF':'Open image'},img));
   }else if(kind==='video')container.append(h('video',{src:media.url,controls:true,preload:'none',playsinline:true,'aria-label':'Shared video'}));
   else{
     const play=h('button',{class:'embed-load',type:'button','aria-label':`Play ${kind==='youtube'?'YouTube':'Vimeo'} video`,onclick:()=>{const frame=h('iframe',{src:media.embedUrl,title:`${kind==='youtube'?'YouTube':'Vimeo'} video embed`,loading:'lazy',allow:'fullscreen; picture-in-picture',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin',sandbox:'allow-scripts allow-same-origin allow-presentation'});play.replaceWith(frame);}},icon('film',31),h('strong',{},`${kind==='youtube'?'YouTube':'Vimeo'} video`),h('span',{},'Click to load this external video'));container.append(play);
   }
-  container.append(h('div',{class:'media-caption'},icon(kind==='gif'||kind==='image'?'image':'film',12),kind==='gif'?'GIF':kind==='image'?'IMAGE':'VIDEO',h('a',{href:tenor?.pageUrl||media.url,target:'_blank',rel:'noopener noreferrer nofollow',referrerpolicy:'no-referrer'},tenor?'Via Tenor':'Open original',icon('arrow',11))));return container;
+  if(kind!=='gif'&&kind!=='image')container.append(h('div',{class:'media-caption'},icon('film',12),'VIDEO',h('a',{href:media.url,target:'_blank',rel:'noopener noreferrer nofollow',referrerpolicy:'no-referrer'},'Open original',icon('arrow',11))));return container;
 }
 let activeGifPicker=null;
-function dismissGifPicker(){if(activeGifPicker)closeModal();}
+function dismissGifPicker(){closeEmojiPicker(false);if(activeGifPicker)closeModal();}
 function showGifPicker(){
   const channelId=state.channelId,session=state.session;
   const available=()=>state.session===session&&state.channelId===channelId&&currentChannel()?.kind!=='voice'&&can('sendMessages')&&can('embedLinks')&&!state.uploading.has(channelId)&&!(currentChannel()?.kind==='dm'&&isBlocked(state.dms.find(dm=>dm.id===channelId)?.other?.id));
@@ -1813,17 +2021,25 @@ function showMediaPicker(){
   dialog.submit('Attach to message',async()=>{if(state.channelId!==channelId)throw new Error('This conversation changed. Reopen the video picker.');const media=mediaDescriptor({kind:'video',url:url.input.value.trim()});if(!media)throw new Error('Use a supported HTTPS video link. Images and GIFs must use the upload picker.');if(state.mediaDrafts.has(channelId))removeDraftAttachment(channelId);state.mediaDrafts.set(channelId,media);renderComposer();setTimeout(()=>$('#message-input')?.focus(),50);});
 }
 
-function showReactionPicker(message){
-  if(!can('react'))return;const dialog=openModal('Say it with a reaction.','Choose an emoji. A message can hold up to 8 reaction types. Tap an existing reaction again to remove yours.');
-  const grid=h('div',{class:'emoji-grid',style:{gridTemplateColumns:'repeat(6,1fr)',gap:'10px'}});
-  for(const emoji of REACTION_EMOJI)grid.append(h('button',{type:'button','aria-label':`React with ${emoji}`,onclick:()=>{closeModal();reactToMessage(message,emoji,!(message.reactions||[]).find(r=>r.emoji===emoji)?.me);}},emoji));dialog.body.append(grid);
+function showReactionPicker(message,anchor=contextMenuActionOrigin||document.activeElement){
+  if(!can('react')||message.deleted||message.channelId!==state.channelId)return;
+  const channelId=state.channelId,session=state.session;
+  openEmojiPicker(anchor,{mode:'reaction',isAvailable:()=>state.session===session&&state.channelId===channelId&&can('react')&&viewFor(channelId).messages.some(item=>item.id===message.id&&!item.deleted),
+    onSelect:emoji=>{
+      const current=viewFor(channelId).messages.find(item=>item.id===message.id);if(!current||current.deleted){closeEmojiPicker();return;}
+      const existing=(current.reactions||[]).find(reaction=>reaction.emoji===emoji);
+      if(!existing&&(current.reactions||[]).length>=8){toast('This message already has 8 reaction types. Choose an existing reaction.',true);return;}
+      closeEmojiPicker();reactToMessage(current,emoji,!existing?.me);
+    }
+  });
 }
+
 async function reactToMessage(message,emoji,active){
   if(!can('react')||message.deleted)return;if(Date.now()-state.lastSentAt<2000){toast('Give it a moment — message actions are spaced at least 2 seconds apart.');return;}
   const session=state.session;try{let data;
     if(state.mode==='demo'){const reactions=(message.reactions||[]).map(r=>({...r}));if(active&&!reactions.some(r=>r.emoji===emoji)&&reactions.length>=8)throw new Error('A message can have up to 8 different reaction types. Choose an existing one.');let reaction=reactions.find(r=>r.emoji===emoji);if(!reaction){reaction={emoji,count:0,me:false};reactions.push(reaction);}if(Boolean(reaction.me)!==active){reaction.count=Math.max(0,reaction.count+(active?1:-1));reaction.me=active;}data={reactions:reactions.filter(r=>r.count>0),status:state.status};const items=state.demoMessages.get(message.channelId)||[];const saved=items.find(m=>m.id===message.id);if(saved)saved.reactions=data.reactions;state.demoRevisions.set(message.channelId,(state.demoRevisions.get(message.channelId)||0)+1);}
     else data=await api(`/v1/channels/${encodeURIComponent(message.channelId)}/messages/${encodeURIComponent(message.id)}/reactions`,{method:'POST',body:{emoji,active}});
-    if(session!==state.session)return;state.lastSentAt=Date.now();const view=viewFor(message.channelId);view.messages=view.messages.map(m=>m.id===message.id?{...m,reactions:data.reactions}:m);view.revision=-1;if(data.status){state.status=data.status;renderStatus();}if(state.channelId===message.channelId)renderMessages(false);
+    if(session!==state.session)return;state.lastSentAt=Date.now();const view=viewFor(message.channelId);view.messages=view.messages.map(m=>m.id===message.id?{...m,reactions:data.reactions}:m);view.revision=-1;if(data.status){applyStatus(data.status);renderStatus();}if(state.channelId===message.channelId)renderMessages(false);
   }catch(error){toast(`${error.message}${error.retryAfter?` Try again in ${Math.ceil(error.retryAfter)} seconds.`:''}`,true);}
 }
 
@@ -1831,6 +2047,7 @@ async function reactToMessage(message,emoji,active){
 let contextMenu=null,contextMenuReturn=null,contextMenuOrigin=null,contextMenuActionOrigin=null;
 function closeContextMenu(){if(contextMenu){contextMenu.remove();contextMenu=null;}if(contextMenuReturn?.isConnected)contextMenuReturn.focus();contextMenuReturn=null;contextMenuOrigin=null;}
 function openContextMenu(event,entries){
+  closeEmojiPicker(false);
   event?.preventDefault?.();event?.stopPropagation?.();const origin=event?.currentTarget||document.activeElement;closeContextMenu();contextMenuReturn=document.activeElement;contextMenuOrigin=origin;
   const menu=h('div',{class:'context-menu',role:'menu','aria-label':'Actions'});for(const entry of entries){if(!entry)continue;if(entry.separator){menu.append(h('div',{class:'menu-separator',role:'separator'}));continue;}if(entry.heading){menu.append(h('div',{class:'menu-label'},entry.heading));continue;}menu.append(h('button',{type:'button',role:'menuitem',class:entry.danger?'danger':'',disabled:entry.disabled,onclick:()=>{const origin=contextMenuOrigin;closeContextMenu();contextMenuActionOrigin=origin;try{entry.action();}finally{contextMenuActionOrigin=null;}}},h('span',{},entry.label),entry.icon&&icon(entry.icon,15)));}
   document.body.append(menu);contextMenu=menu;const rect=event?.currentTarget?.getBoundingClientRect?.()||{left:20,bottom:70};const x=event?.clientX||rect.left,y=event?.clientY||rect.bottom;menu.style.left=`${Math.max(8,Math.min(x,window.innerWidth-menu.offsetWidth-8))}px`;menu.style.top=`${Math.max(8,Math.min(y,window.innerHeight-menu.offsetHeight-8))}px`;
@@ -1984,21 +2201,32 @@ function showModeration(user,action){
   },undefined,action==='kick'||action==='ban');
 }
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPolling();else if(state.mode==='live'){state.lastActivity=Date.now();loadMessages();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPolling();stopVoicePresencePolling();closeEmojiPicker(false);}else if(state.mode==='live'){state.lastActivity=Date.now();loadMessages();syncVoicePresenceWatch();}});
+document.addEventListener('pointerdown',event=>{if(activeEmojiPicker&&!activeEmojiPicker.node.contains(event.target)&&!activeEmojiPicker.anchor?.contains?.(event.target))closeEmojiPicker(false);},true);
+document.addEventListener('click',event=>{if(activeEmojiPicker&&!activeEmojiPicker.node.contains(event.target)&&!activeEmojiPicker.anchor?.contains?.(event.target))closeEmojiPicker(false);},true);
+// A native pointer click may blur search to <body> before focusing its button.
+// Close only when focus actually arrives outside; inspecting activeElement from
+// a focusout microtask can dispose the picker before that button receives click.
+document.addEventListener('focusin',event=>{if(activeEmojiPicker&&!activeEmojiPicker.node.contains(event.target)&&!activeEmojiPicker.anchor?.contains?.(event.target))closeEmojiPicker(false);});
+window.addEventListener('resize',positionEmojiPicker);
+window.visualViewport?.addEventListener('resize',positionEmojiPicker);
+window.visualViewport?.addEventListener('scroll',positionEmojiPicker);
+document.addEventListener('scroll',positionEmojiPicker,true);
 document.addEventListener('pointerdown',()=>{state.lastActivity=Date.now();},{passive:true});
 document.addEventListener('keydown',event=>{
   state.lastActivity=Date.now();
   if(event.key==='Escape'){
+    if(activeEmojiPicker){event.preventDefault();closeEmojiPicker();return;}
     if(activeProfile){event.preventDefault();closeProfile();return;}
     if(modalRoot.children.length)return;
-    $('.emoji-picker')?.remove();toggleSidebar(false);
+    closeEmojiPicker();toggleSidebar(false);
     if(state.search){state.search='';const search=$('.header-search input');if(search)search.value='';renderMessages(false);}
   }
   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&state.user){event.preventDefault();$('.header-search input')?.focus();}
 });
-window.addEventListener('online',()=>{if(state.mode==='live'){renderMain();state.backoff=0;loadMessages();toast('You’re connected again.');}});
-window.addEventListener('offline',()=>{if(state.mode==='live'){stopMinecraftQueue();voiceSession?.leave();stopPolling();renderMain();}});
-window.addEventListener('pagehide',()=>{stopMinecraftQueue();voiceSession?.leave();});
+window.addEventListener('online',()=>{if(state.mode==='live'){renderMain();state.backoff=0;loadMessages();syncVoicePresenceWatch();toast('You’re connected again.');}});
+window.addEventListener('offline',()=>{if(state.mode==='live'){stopMinecraftQueue();voiceSession?.leave();stopPolling();stopVoicePresencePolling();renderMain();}});
+window.addEventListener('pagehide',()=>{stopMinecraftQueue();voiceSession?.leave();stopVoicePresencePolling();closeEmojiPicker(false);});
 
 try{const saved=loadPreference('gambcord-custom-theme','');if(saved)state.customTheme=validateTheme(JSON.parse(saved));}catch{/* Ignore malformed optional preferences. */}
 applyTheme();applyMotion();

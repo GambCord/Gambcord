@@ -69,8 +69,8 @@ export function createGifPicker({document:doc=globalThis.document,onSelect,onUpl
     for(const gif of matches){
       const button=element(doc,'button',{type:'button',class:'tenor-gif','aria-label':'Choose GIF: '+gif.title,'data-tenor-id':gif.id,title:gif.title});
       const picture=element(doc,'img',{src:gif.url,alt:gif.title,width:gif.width,height:gif.height,loading:'lazy',decoding:'async',referrerpolicy:'no-referrer'});
-      const caption=element(doc,'span',{class:'tenor-gif-title'},gif.title);
-      picture.addEventListener('error',()=>{button.disabled=true;button.classList.add('unavailable');picture.removeAttribute('src');caption.textContent='GIF unavailable';});
+      const caption=element(doc,'span',{class:'tenor-gif-title',hidden:''});
+      picture.addEventListener('error',()=>{button.disabled=true;button.classList.add('unavailable');picture.removeAttribute('src');caption.hidden=false;caption.textContent='GIF unavailable';});
       button.append(picture,caption);button.addEventListener('click',()=>{if(active()&&!button.disabled)onSelect(gif);});grid.append(button);
     }
     status.textContent=`${matches.length} ${fallback?'saved ':demo?'demo ':''}GIF${matches.length===1?'':'s'}${!fallback&&!demo?' from Tenor':''}`;

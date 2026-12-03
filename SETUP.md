@@ -1,8 +1,8 @@
-# GambCord v5.2 setup guide
+# GambCord v5.3 setup guide
 
 This guide takes you from the download to a working chat app at an address such as `https://YOURNAME.github.io/gambcord/`.
 
-**Already using v5.0 or v5.1?** Follow [UPDATE-5.2.md](UPDATE-5.2.md) to update the Worker and website for automatic Tenor GIF search. No new database migration or Tenor key is needed.
+**Already using v5.0, v5.1, or v5.2?** Follow [UPDATE-5.3.md](UPDATE-5.3.md) to update the Worker and website for visible voice rosters, chosen usernames, cleaner GIFs, admin-only usage, and the new emoji picker. Existing v5 databases need no new migration or Tenor key.
 
 **Already deployed DonutCord or GambCord v2/v3/v4?** Follow [UPGRADE.md](UPGRADE.md) first to keep your existing accounts, Worker address, database, and history. You do not need a new Firebase project for this update.
 
@@ -138,6 +138,7 @@ Open `backend/wrangler.toml` in a text editor. Replace the placeholders while ke
 | `PUBLIC_APP_URL` | Full published website URL, e.g. `https://YOURNAME.github.io/gambcord/`; include the repository path, no query/fragment. |
 | `UPLOAD_TOTAL_BYTES` | Keep `"67108864"` for 64 MiB shared by chat images/GIFs and profile/server artwork, or lower it. |
 | `ALLOWED_ORIGINS` | `https://YOURNAME.github.io` for the public app. |
+| `APP_ADMIN_UIDS` | Comma-separated Firebase Authentication user UIDs allowed to see app-wide usage. Keep `""` until you have an account to add. Community owners and moderators do not get this access automatically. |
 | D1 `binding` | Keep `DB`. |
 | D1 `database_name` | Keep `gambcord`, matching the database you created. |
 | D1 `database_id` | The ID printed by `wrangler d1 create`. |
@@ -157,6 +158,14 @@ ALLOWED_ORIGINS = "https://YOURNAME.github.io,http://localhost:4173"
 An **origin** contains the protocol, hostname, and optional port. It does not include a path or trailing slash. `https://YOURNAME.github.io/gambcord/` is the website address, but `https://YOURNAME.github.io` is its origin.
 
 Keep `FIRESTORE_ENABLED = "true"` and the supplied default limits for the first deployment. The code checks sign-in and membership even when an origin is allowed; CORS is not a replacement for those checks.
+
+To give your account access to the usage dashboard, first create and verify it on GambCord. In **Firebase → Authentication → Users**, find that account and copy its **User UID**. Set the following under the existing `[vars]` section of `backend/wrangler.toml`:
+
+```toml
+APP_ADMIN_UIDS = "YOUR_FIREBASE_USER_UID"
+```
+
+Use a comma-separated list for more than one deployment admin, for example `"FIRST_FIREBASE_UID,SECOND_FIREBASE_UID"`. Use Firebase user UIDs, not usernames, email addresses, server IDs, or the Firebase project ID. Redeploy the backend, then sign out and back in on GambCord. The default empty value grants nobody access to these controls. Keep the value in your deployment configuration so subsequent deployments retain it.
 
 Initialize the remote database from the supplied schema:
 
@@ -240,16 +249,16 @@ The backend source can remain on your computer; it runs on Cloudflare, not GitHu
 
 ## 11. Test with two accounts
 
-1. Open the published website, create your account, and check your email, including the spam folder.
+1. Open the published website and choose **Create account**. Enter your chosen username, optional display name, email, and password, then check your email, including the spam folder. Usernames allow 3–24 letters, numbers, or underscores.
 2. Follow the verification link. Return to GambCord and refresh verification using the on-screen control. Sign out and back in if the browser still has the older unverified sign-in token.
-3. Choose your profile handle. This is the name another user enters when starting a direct message.
+3. Confirm your profile shows the username you chose. It is registered after verification; if it is taken, the completion screen asks you to choose another without creating a second account. This is the name another user enters when starting a direct message. Existing users can change it through **User settings → Edit profile**.
 4. Create a server and send a message in its first channel.
 5. Create an invitation and copy its link.
 6. Open a private/incognito browser window, create a second account using another email, verify it, then use the invitation to join.
 7. Send messages from both accounts, edit and delete a message, and check that both windows update.
 8. Try a direct message by entering the other account's handle.
-9. Open the usage/status view and check whether recent messages are being served from Firestore or the backup.
-10. Create a **Voice** channel from the server’s channel controls, then click it from both accounts. You join muted; turn on microphones explicitly. Test cameras, screen sharing, and server mute using [the full voice checklist](VOICE-SETUP.md#8-live-acceptance-checklist).
+9. To view app-wide usage, add your own Firebase Authentication user UID to `APP_ADMIN_UIDS` under `[vars]` in `backend/wrangler.toml`, deploy the backend, and sign in again. Only these deployment admins see the usage/status controls and detailed counters. Ordinary users and community owners do not receive app-wide quota data.
+10. Create a **Voice** channel from the server’s channel controls. Open it from the first account and choose **Join voice**. Confirm the second account can see that participant in the channel list and voice-channel page without joining. Then join from the second account. Microphones start muted; turn them on explicitly. Test cameras, screen sharing, and server mute using [the full voice checklist](VOICE-SETUP.md#8-live-acceptance-checklist).
 11. Upload an image and GIF. Click **GIF** to check automatic Tenor results, type another search, choose a GIF, and send it with an optional caption. Create a friend group and test block/unfriend. On sign-out, test one password reset and one username-recovery link; the free username-link allowance is small.
 
 Both accounts must use the same published website and Worker. The demo is separate from these live accounts.
@@ -337,7 +346,7 @@ The server header/member sidebar shows the member count. It is a membership coun
 
 Use **Upload image** beside the composer to choose a file. Click **GIF** to automatically load gaming GIFs from Tenor. Type a search or choose a category; the picker waits briefly after you stop typing before requesting results. Select a GIF, add an optional caption, and send the message. Selecting a result alone does not send it. **Upload a GIF** opens the existing GIF file picker. You can also paste an image from the clipboard or drop a supported file into a text conversation. Each message has one attachment; remove the preview to choose another.
 
-Live search uses your existing Worker to read public Tenor search pages, with caching, short-query checks, and server-enforced limits. It makes no Firestore reads or writes and needs no Tenor key. The local demo uses the included 12-item starter gallery; signed-in live search needs the configured v5.2 Worker. The starter gallery also remains available, clearly labeled, if Tenor search is unavailable or a limit is reached. **Browse more on Tenor** opens Tenor’s website in another tab.
+Live search uses your existing Worker to read public Tenor search pages, with caching, short-query checks, and server-enforced limits. It makes no Firestore reads or writes and needs no Tenor key. The local demo uses the included 12-item starter gallery; signed-in live search needs the configured Worker. Deploy the v5.3 backend and website together for this release. The starter gallery also remains available, clearly labeled, if Tenor search is unavailable or a limit is reached. **Browse more on Tenor** opens Tenor’s website in another tab.
 
 Google discontinued Tenor’s public API on 30 June 2026. The new search route is an unsupported public-page integration whose format or availability can change; it does not use a secret key or a replacement official API. The Worker stops on denied, redirected, malformed, or timed-out responses rather than bypassing them. Review [Tenor’s terms](https://tenor.com/legal-terms) before operating the feature. [Official Tenor announcement](https://support.google.com/tenor/answer/10455265?hl=en)
 
@@ -357,7 +366,11 @@ Members fetch image bytes through the authenticated Worker. The UI displays sess
 
 Tenor gallery GIFs load from their public Tenor media URLs and use normal message/media permissions without consuming upload storage. Old image/GIF link messages and previously saved avatar/banner links continue to display. Profile and server editors now use upload-and-crop controls. Existing external hosts still receive browser requests for their old links; replacing the artwork with an upload removes that dependency.
 
-YouTube/Vimeo players are built from validated identifiers; arbitrary iframe/JavaScript code is rejected. Direct video sources must permit embedding. Click a message’s reaction control or right-click menu to add a standard emoji. A message supports 8 emoji types. Reaction changes share the two-second content cooldown. [YouTube embedded players](https://developers.google.com/youtube/player_parameters)
+Images and GIFs keep their natural proportions within the message width and height limit. Successful GIFs have no large media-label strip or added black padding. Tenor attribution remains in the GIF picker; the media source remains available through the image link. Uploaded files have a compact download action.
+
+Use the emoji button beside the composer to search 218 emoji by name or alias, browse eight categories, or choose a recent emoji. The same picker is used for message reactions. Recent choices are stored on this device for the signed-in account, with at most 24 remembered choices; browsing emojis makes no cloud requests. Click a message’s reaction control or right-click menu to react. A message supports 8 emoji types. Reaction changes share the two-second content cooldown.
+
+YouTube/Vimeo players are built from validated identifiers; arbitrary iframe/JavaScript code is rejected. Direct video sources must permit embedding. [YouTube embedded players](https://developers.google.com/youtube/player_parameters)
 
 ### Minecraft voice queue
 
@@ -401,7 +414,7 @@ GambCord uses several protections together:
 - Message sends, edits, deletes, and reaction changes share an allowance of one action per two seconds, ten per minute, and 150 per UTC day per account. Messages are at most 2,000 characters.
 - API requests have a per-account limit of 60/minute and a shared ceiling of 20,000/day. Conservative D1 reservations also stop the app at four million estimated row reads or 80,000 estimated row writes/day. These limits help preserve Cloudflare's finite allowance.
 
-The usage panel shows **GambCord's reservations**, not an exact Firebase Console billing total. Failed attempts can remain reserved, and operations you perform outside this backend are not included. Leave headroom and use the providers' dashboards to monitor actual usage.
+The usage panel is available only to Firebase user UIDs listed in `APP_ADMIN_UIDS`. Community ownership and moderator roles do not grant this deployment capability. Ordinary users do not receive detailed app-wide quota counters. The panel shows **GambCord's reservations**, not an exact Firebase Console billing total. Failed attempts can remain reserved, and operations you perform outside this backend are not included. Leave headroom and use the providers' dashboards to monitor actual usage.
 
 The first safety limit reached wins. For example, the D1 reservation budget can stop the app before it reaches 20,000 API requests. Those reservations include headroom for multiple database operations per request; they are deliberately conservative.
 
@@ -505,7 +518,11 @@ Keep that export private: it contains chat content and account/profile identifie
 
 ### Update the app
 
-For branch-based Pages publishing, replace the published files with the changed contents of `web/`. For the full-project Actions route, retain the `web/` directory, commit your changes, and run **Deploy GambCord website**. For backend changes, deploy locally from the configured backend folder or run **Deploy GambCord backend** in Actions. Keep the existing database ID and Worker name to preserve the live database and address. Follow `UPGRADE.md` when moving from v1/v2/v3/v4 to v5.2, or `UPDATE-5.2.md` when already on v5/v5.1. Automatic Tenor search requires deploying the v5.2 backend as well as the website. Retain the existing `v3-voice-rooms` migration and append the supplied `v5-minecraft-queue` migration if it is not already present. Publish all website files, including `uploads.js`, `voice.js`, `effects.js`, `effects.css`, `crop.js`, `crop.css`, `queue.js`, `gifs.js`, `gifs.css`, and `tenor-gifs.js`.
+For this release, follow [UPDATE-5.3.md](UPDATE-5.3.md) and deploy the updated **backend and website**. The update ZIP preserves your configuration by omitting `web/config.js` and `backend/wrangler.toml`; add `APP_ADMIN_UIDS` to your existing Worker configuration if you want usage-dashboard access. If you use the full ZIP for an upgrade, copy your configured versions of those two files into it before deploying. Keep the existing Firebase project, D1 database, Worker name, Durable Object bindings, and Worker secrets.
+
+For branch-based Pages publishing, replace the published files with the complete contents of `web/`. For the full-project Actions route, retain the `web/` directory, commit your changes, deploy **GambCord backend** first, then run **Deploy GambCord website**. The backend imports `web/emoji-data.js`; keep the full project layout available when building it. Publish all website files, including the new `emoji-data.js`, `emojis.js`, and `emojis.css`. Existing v5 installations need no new database or Durable Object migration for v5.3.
+
+If you are upgrading from v1/v2/v3/v4, first follow the preservation and migration steps in [UPGRADE.md](UPGRADE.md), then apply [UPDATE-5.3.md](UPDATE-5.3.md). Retain the existing `v3-voice-rooms` migration and append the supplied `v5-minecraft-queue` migration if it is not already present. The v5.1 and v5.2 update guides remain available as historical references.
 
 ### Credential exposure
 
@@ -519,11 +536,13 @@ For recovery, confirm `FIREBASE_WEB_API_KEY` matches the public config, `PUBLIC_
 | --- | --- |
 | The site shows setup/demo instead of sign-in | Ensure the published `config.js` has the real public Firebase values and HTTPS Worker URL. Hard-refresh after Pages finishes deploying. |
 | Blank page when opening a local file | Use `START-PREVIEW.bat` or the Node preview command. `file://` is not the supported execution method. |
-| GIF search only shows the starter gallery | In demo mode this is expected. For a live account, deploy the complete v5.2 Worker, preserve the correct `apiBaseUrl` and allowed origin, and keep `TENOR_SEARCH_ENABLED="true"`. Read the picker status: a search limit or unavailable Tenor page can also trigger fallback. Uploading GIF files remains available. |
+| GIF search only shows the starter gallery | In demo mode this is expected. For a live account, deploy the complete v5.3 Worker, preserve the correct `apiBaseUrl` and allowed origin, and keep `TENOR_SEARCH_ENABLED="true"`. Read the picker status: a search limit or unavailable Tenor page can also trigger fallback. Uploading GIF files remains available. |
 | Sign-in reports an invalid API key | Copy the web-app config from the correct Firebase project. Do not use the service-account key here. |
 | Sign-up is disabled or reports an operation error | Enable the Email/Password sign-in provider in Firebase Authentication. |
 | Verification email does not arrive | Check the email spelling, spam folder, resend cooldown, Firebase email templates, and email sending limits. |
 | The app still says the email is unverified | Use the verification refresh control or sign out and in again after completing the email link. |
+| A chosen username is taken after verification | Choose another in the completion screen. Names are registered only after verification; no random replacement is assigned, and the same Firebase account is used for the retry. |
+| No usage or quota controls are visible | This is expected for ordinary users, including community owners and moderators. For deployment-admin access, add the account’s exact Firebase User UID to `APP_ADMIN_UIDS`, deploy the backend, then sign out and in again. |
 | Unauthorized domain error | Add the Pages hostname to Firebase authorized domains; use the hostname only. Add `localhost` separately when testing locally. |
 | “Failed to fetch” or a CORS error | Check that the Worker is deployed, `apiBaseUrl` is correct, and `ALLOWED_ORIGINS` includes the exact website origin. Do not put the repository path into the origin. |
 | Missing table/database error | Check the D1 binding `DB`, the correct database ID, and that `schema.sql` was executed with `--remote`. |
@@ -531,7 +550,7 @@ For recovery, confirm `FIREBASE_WEB_API_KEY` matches the public config, `PUBLIC_
 | Rate-limit message | Wait for the displayed retry period. Repeated retries do not create more capacity. |
 | Invite does not work | Confirm the link is for this deployment and has not expired or reached its use limit. Create a fresh invitation if needed. |
 | A direct-message handle is not found | The other user must have completed live sign-in/profile creation on this same backend. Enter their handle, not their display name or email. |
-| Everyone sees request-budget errors | Check the app usage view and Cloudflare dashboards. Wait for the relevant reset or adjust usage; a Firebase fallback cannot bypass a Worker/D1 limit. |
+| Everyone sees request-budget errors | A deployment admin can check the app usage view and Cloudflare dashboards. Wait for the relevant reset or adjust usage; a Firebase fallback cannot bypass a Worker/D1 limit. |
 | GitHub Pages returns 404 | Confirm `index.html` is at the configured publishing root, `main` is selected, and the Pages build has completed. |
 
 ## Official references

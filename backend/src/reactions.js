@@ -3,8 +3,11 @@ import { enrichProfiles } from './social.js';
 import { channelAccess, requireChannelMutation, channelMutation } from './permissions.js';
 import { limitSend } from './quota.js';
 import { requireContactAllowed } from './blocks.js';
+import { EMOJI_VALUES } from '../../web/emoji-data.js';
 
-export const REACTION_EMOJIS = Object.freeze(['👍', '❤️', '😂', '🎉', '🔥', '👀', '✅', '🙌', '💯', '😮', '😢', '🚀', '🍩', '✨', '🎮', '💜', '🤝', '👏', '🤔', '😎', '💀', '😭', '🙏', '😍']);
+// A data-only catalog shared with the picker prevents newly displayed choices
+// being rejected by the API. No browser code or external emoji API is loaded.
+export const REACTION_EMOJIS = EMOJI_VALUES;
 
 // Counts are maintained transactionally by SQLite triggers. Each page reads at
 // most 8 aggregate rows and 8 own-reaction rows per message, not every member's

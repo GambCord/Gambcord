@@ -58,7 +58,19 @@ export function mockGoogle() {
   return state;
 }
 
-export async function call(worker, env, path, { uid = 'alice', bearer, method = 'GET', body, headers = {}, noAuth = false } = {}) {
+export async function call(worker, env, path, { uid = 'alice', bearer, method = 'GET', body, headers = {}, noAuth = false, registerProfile = true } = {}) {
+  // Most historical integration tests start with an established account. In
+  // v5.3 those fixtures explicitly register before their first app request.
+  // Onboarding tests pass registerProfile:false to exercise the raw API.
+  let missing = false;
+  if (registerProfile && !noAuth && path.startsWith('/v1/') && !/^\/v1\/(?:register|recovery)(?:\/|$)/.test(path)) {
+    try { missing = !await env.DB.prepare('SELECT uid FROM users WHERE uid=?').bind(uid).first(); } catch { /* Let the actual API report unavailable storage. */ }
+  }
+  if (missing) {
+    const digest = Buffer.from(await crypto.subtle.digest('SHA-256', encoder.encode(uid))).toString('hex').slice(0,18);
+    await call(worker, env, '/v1/register', { uid, bearer, headers, method:'POST',
+      body:{handle:`user_${digest}`,displayName:uid.slice(0,40)}, registerProfile:false });
+  }
   const h = { Origin: origin, ...headers };
   if (!noAuth) h.Authorization = 'Bearer ' + (bearer || await token(uid));
   if (body !== undefined) h['Content-Type'] = 'application/json';

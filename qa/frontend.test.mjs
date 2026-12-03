@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import * as effects from '../web/effects.js';
 import * as gifs from '../web/gifs.js';
+import * as emojis from '../web/emojis.js';
+import { EMOJI_VALUES } from '../web/emoji-data.js';
 const { JSDOM, VirtualConsole } = createRequire(import.meta.url)('jsdom');
 const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')
@@ -16,11 +18,13 @@ const source = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')
   .replace("import { cropImage, cancelActiveCrop } from './crop.js';", 'const { cropImage, cancelActiveCrop } = window.__cropMocks;')
   .replace("import { MinecraftQueue } from './queue.js';", 'const { MinecraftQueue } = window.__queueMocks;')
   .replace("import { createGifPicker, findTenorGif, validateTenorGif } from './gifs.js';", 'const { createGifPicker, findTenorGif, validateTenorGif } = window.__gifModule;')
+  .replace("import { createEmojiPicker } from './emojis.js';", 'const { createEmojiPicker } = window.__emojiModule;')
+  .replace("import { EMOJI_VALUES } from './emoji-data.js';", 'const { EMOJI_VALUES } = window.__emojiData;')
   .replace('const configured = Boolean', 'let configured = Boolean')
-  + '\nwindow.__qa = {state, loadMessages, renderShell, renderMain, stopPolling, clearLocalSession, showProfile, positionProfile, closeProfile, renderMessages, api, selectChannel, attachImage, setBlocked, applyBootstrapMetadata, showAccountRecovery, showEmailLinkRecovery, recoveryRequest, renderLanding, selectMinecraftQueue, renderMinecraftQueue, getMinecraftQueue, stopMinecraftQueue, showEditProfile, showServerSettings, closeModal, artworkImage, avatar, serverIcon, renderVoice, setConfigured(value){configured=value;}};';
+  + '\nwindow.__qa = {state, loadMessages, renderShell, renderMain, stopPolling, clearLocalSession, showProfile, positionProfile, closeProfile, renderMessages, api, selectChannel, attachImage, setBlocked, applyBootstrapMetadata, showAccountRecovery, showEmailLinkRecovery, recoveryRequest, renderLanding, selectMinecraftQueue, renderMinecraftQueue, getMinecraftQueue, stopMinecraftQueue, showEditProfile, showServerSettings, closeModal, artworkImage, avatar, serverIcon, renderVoice, isAppAdmin, showUsage, renderSidebar, renderComposer, bootLive, renderRegistration, registrationDraft, saveRegistrationDraft, clearRegistrationDraft, stopVoicePresencePolling, loadVoicePresence, syncVoicePresenceWatch, peopleInVoice, renderVoicePresenceViews, getVoiceSession, closeEmojiPicker, toggleEmojiPicker, showReactionPicker, renderMedia, setConfigured(value){configured=value;}};';
 let dom, win, doc, errors, requests, downloads, allowRequests, voiceMock, voiceCalls, uploadCalls, revoked, cropCalls, queueMock, queueCalls;
 const tick = () => new Promise(resolve => setTimeout(resolve, 8));
-const cleanText = node => { const copy = node.cloneNode(true); for (const badge of copy.querySelectorAll('.badge,[aria-hidden="true"]')) badge.remove(); return copy.textContent.trim(); };
+const cleanText = node => { const copy = node.cloneNode(true); for (const badge of copy.querySelectorAll('.badge,.voice-channel-count,[aria-hidden="true"]')) badge.remove(); return copy.textContent.trim(); };
 const button = (label, parent = doc) => [...parent.querySelectorAll('button')].find(el => el.getAttribute('aria-label') === label || cleanText(el) === label);
 const fill = (selector, value) => { const input = doc.querySelector(selector); assert.ok(input, 'Missing field: ' + selector); input.value = value; input.dispatchEvent(new win.Event('input', { bubbles: true })); return input; };
 async function click(label, parent = doc) { const target = button(label, parent); assert.ok(target, 'Missing button: ' + label); assert.equal(target.disabled, false, 'Disabled button: ' + label); target.click(); await tick(); }
@@ -61,7 +65,7 @@ beforeEach(() => {
   }
   win.__voiceMocks={VoiceSession:MockVoiceSession,getVoiceCapabilities:()=>capabilities};
   win.__uploadMocks={UPLOAD_MAX_BYTES:1024*1024,createUploadClient:options=>({async uploadImage(file,{channelId}){uploadCalls.push(['upload',file,channelId]);if(win.__uploadImplementation)return win.__uploadImplementation(file,{channelId});return{kind:'upload',attachmentId:'test-upload-1',name:file.name,mime:file.type,size:file.size,width:100,height:100};},async getUrl(id){uploadCalls.push(['get',id]);return'blob:https://gambcord.example/'+id;},async deletePending(id){uploadCalls.push(['delete',id]);},clear(){uploadCalls.push(['clear']);}})};
-  win.__effectMocks=effects;win.__gifModule=gifs;
+  win.__effectMocks=effects;win.__gifModule=gifs;win.__emojiModule=emojis;win.__emojiData={EMOJI_VALUES};
   win.__cropMocks={cancelActiveCrop:()=>{win.__cropCancelled=(win.__cropCancelled||0)+1;},cropImage:async(file,options)=>{cropCalls.push([file,options.kind]);return win.__cropImplementation?win.__cropImplementation(file,options):file;}};
   const originalUploads=win.__uploadMocks.createUploadClient;
   win.__uploadMocks.createUploadClient=options=>({...originalUploads(options),async uploadArtwork(file,details){uploadCalls.push(['artwork-upload',file,details]);if(win.__artworkImplementation)return win.__artworkImplementation(file,details);return{artwork:{id:'artwork-'+uploadCalls.length,mime:file.type,name:file.name,size:file.size,width:512,height:512}};},async getArtworkUrl(id){uploadCalls.push(['artwork-get',id]);if(win.__artworkGetImplementation)return win.__artworkGetImplementation(id);return'blob:https://gambcord.example/'+id;},async deletePendingArtwork(id){uploadCalls.push(['artwork-delete',id]);}});
@@ -77,7 +81,160 @@ beforeEach(() => {
   win.__queueMocks={MinecraftQueue:MockMinecraftQueue};
   win.eval(source);
 });
-afterEach(() => { win.__qa.stopMinecraftQueue(); win.__qa.stopPolling(); dom.window.close(); assert.deepEqual(errors, [], 'Unexpected DOM errors'); if (!allowRequests) assert.equal(requests.length, 0, 'Unconfigured demo must not use Firebase or the API'); });
+afterEach(() => { win.__qa.stopMinecraftQueue(); win.__qa.stopPolling(); win.__qa.stopVoicePresencePolling(); win.__qa.closeEmojiPicker(false); dom.window.close(); assert.deepEqual(errors, [], 'Unexpected DOM errors'); if (!allowRequests) assert.equal(requests.length, 0, 'Unconfigured demo must not use Firebase or the API'); });
+
+function onboardingBackend(user,{takenHandle=null}={}){
+  allowRequests=true;
+  const profile={id:user.uid,handle:'pixel_player',displayName:'Pixel Player',bio:'',effect:'none',color:'#8b7cf6'};
+  win.fetch=async(path,options={})=>{
+    requests.push([path,options]);
+    if(path==='/v1/register'){
+      const values=JSON.parse(options.body);
+      if(values.handle===takenHandle)return new Response(JSON.stringify({error:{code:'handle_taken',message:'That username is already taken. Choose another one.'}}),{status:409});
+      Object.assign(profile,values);return new Response(JSON.stringify({user:profile}),{status:200});
+    }
+    if(path==='/v1/bootstrap')return new Response(JSON.stringify({user:profile,servers:[],channels:[],dms:[],groups:[],blocked:[],capabilities:{appAdmin:false},status:{mode:'backup'}}),{status:200});
+    if(path==='/v1/friends')return new Response(JSON.stringify({friends:[],incoming:[],outgoing:[]}),{status:200});
+    throw new Error('Unexpected onboarding request: '+path);
+  };
+  return profile;
+}
+
+test('signup preserves the chosen username through email verification and submits it exactly once',async()=>{
+  const qa=win.__qa,state=qa.state,authCalls=[];
+  const user={uid:'new-player',email:'player@example.com',emailVerified:false,getIdToken:async force=>{authCalls.push(['token',force]);return'test-token';}};
+  state.auth={};state.authMode='signup';
+  state.authSdk={
+    createUserWithEmailAndPassword:async(auth,email,password)=>{authCalls.push(['create',email,password]);return{user};},
+    updateProfile:async(target,values)=>{authCalls.push(['profile',values]);},
+    sendEmailVerification:async()=>{authCalls.push(['verify']);},
+    reload:async()=>{user.emailVerified=true;},
+  };
+  qa.setConfigured(true);qa.renderLanding();
+  fill('#signup-handle','Pixel_Player');fill('#displayName','Pixel Player');fill('#email',user.email);fill('#password','my-test-password');
+  await click('Create your account');
+  assert.equal(state.mode,'verify');assert.equal(requests.length,0,'Unverified signup must not register a server profile');
+  assert.equal(authCalls.filter(call=>call[0]==='create').length,1);assert.equal(authCalls.filter(call=>call[0]==='verify').length,1);
+  const saved=win.sessionStorage.getItem('gambcord-registration:'+user.uid);
+  assert.equal(JSON.parse(saved).handle,'pixel_player');assert.doesNotMatch(saved,/my-test-password|player@example\.com/);
+  state.pendingRegistration=null;assert.equal(qa.registrationDraft().handle,'pixel_player','Verification survives a page reload through account-scoped session storage');
+  onboardingBackend(user);await click('I’ve verified my email');await tick();
+  const registrations=requests.filter(([path])=>path==='/v1/register');assert.equal(registrations.length,1);
+  assert.deepEqual(JSON.parse(registrations[0][1].body),{handle:'pixel_player',displayName:'Pixel Player'});
+  assert.equal(state.user.handle,'pixel_player');assert.ok(doc.querySelector('.workspace'));assert.equal(qa.registrationDraft(),null);
+  assert.ok(authCalls.some(call=>call[0]==='token'&&call[1]===true));
+});
+
+test('a taken signup username keeps the same account and typed name while allowing a retry',async()=>{
+  const qa=win.__qa,state=qa.state,user={uid:'verified-player',emailVerified:true,getIdToken:async()=>'test-token'};
+  state.firebaseUser=user;qa.saveRegistrationDraft(user,{handle:'taken_player',displayName:'My Player'});
+  onboardingBackend(user,{takenHandle:'taken_player'});await qa.bootLive();
+  assert.equal(state.mode,'register');assert.equal(doc.querySelector('#registration-handle').value,'taken_player');assert.equal(doc.querySelector('#registration-name').value,'My Player');
+  assert.match(doc.querySelector('.auth-error').textContent,/already taken/);assert.equal(state.firebaseUser,user);
+  fill('#registration-handle','new_player');await click('Save username and continue');await tick();
+  assert.equal(state.user.handle,'new_player');assert.equal(state.user.displayName,'My Player');assert.equal(state.firebaseUser,user);
+  assert.equal(requests.filter(([path])=>path==='/v1/register').length,2);assert.equal(qa.registrationDraft(),null);
+});
+
+test('a verified account without a profile chooses a username instead of receiving a generated one',async()=>{
+  const qa=win.__qa,state=qa.state;state.firebaseUser={uid:'unfinished',emailVerified:true,getIdToken:async()=>'test-token'};allowRequests=true;
+  win.fetch=async(...args)=>{requests.push(args);return new Response(JSON.stringify({error:{code:'profile_required',message:'Choose your username.'}}),{status:409});};
+  await qa.bootLive();assert.equal(state.mode,'register');assert.equal(doc.querySelector('#registration-handle').value,'');assert.equal(state.user,null);
+  assert.deepEqual(requests.map(([path])=>path),['/v1/bootstrap']);
+});
+
+test('pending usernames are isolated by account and work when browser storage is denied',()=>{
+  const qa=win.__qa,first={uid:'first'},second={uid:'second'};
+  qa.saveRegistrationDraft(first,{handle:'first_player',displayName:'First'});assert.equal(qa.registrationDraft(second),null);
+  Object.defineProperty(win,'sessionStorage',{configurable:true,get(){throw new win.DOMException('Storage blocked','SecurityError');}});
+  qa.saveRegistrationDraft(second,{handle:'second_player',displayName:'Second'});
+  assert.equal(qa.registrationDraft(second).handle,'second_player');assert.equal(qa.registrationDraft(first),null);
+  qa.clearRegistrationDraft(second);assert.equal(qa.registrationDraft(second),null);
+});
+
+test('only an explicit deployment admin capability exposes quota data and revocation closes it',async()=>{
+  await demo();const qa=win.__qa,state=qa.state;
+  const data={user:state.user,servers:state.servers,channels:state.channels,dms:state.dms,groups:state.groups,blocked:[],capabilities:{appAdmin:false},status:{mode:'firestore',readsReserved:12345,writesReserved:6789,readLimit:40000,writeLimit:15000,reason:'Internal quota detail'}};
+  qa.applyBootstrapMetadata(data);qa.renderShell();
+  assert.equal(qa.isAppAdmin(),false,'Owning a community is not deployment administration');
+  assert.equal(button('Usage and quota protection'),undefined);assert.equal(doc.querySelector('#sidebar-status'),null);assert.equal(state.status.readsReserved,undefined);
+  await qa.showUsage();assert.equal(doc.querySelector('.modal'),null);assert.doesNotMatch(doc.body.textContent,/12,345|Internal quota detail/);
+  qa.applyBootstrapMetadata({...data,capabilities:{appAdmin:true}});qa.renderShell();await click('Usage and quota protection');
+  assert.ok(doc.querySelector('[data-admin-only="quota"]'));assert.match(doc.querySelector('.stat-number').textContent,/12,345/);
+  qa.applyBootstrapMetadata({...data,capabilities:{appAdmin:false}});qa.renderShell();
+  assert.equal(doc.querySelector('[data-admin-only="quota"]'),null);assert.equal(button('Usage and quota protection'),undefined);assert.equal(state.status.readLimit,undefined);
+});
+
+test('a backend admin denial removes stale quota controls and cached usage',async()=>{
+  await demo();const qa=win.__qa,state=qa.state;state.capabilities={appAdmin:true};state.mode='live';state.firebaseUser={getIdToken:async()=>'token'};allowRequests=true;
+  win.fetch=async(...args)=>{requests.push(args);return new Response(JSON.stringify({error:{code:'app_admin_required',message:'Only an app administrator can view service usage.'}}),{status:403});};
+  await qa.showUsage();assert.equal(qa.isAppAdmin(),false);assert.equal(doc.querySelector('[data-admin-only="quota"]'),null);assert.equal(state.status.readLimit,undefined);
+  assert.equal(requests.filter(([path])=>path==='/v1/status').length,1);
+});
+
+test('voice rosters appear before joining and use one bounded server-wide request',async()=>{
+  await demo();const qa=win.__qa,state=qa.state,serverId=state.serverId,peer=state.demoUsers.find(user=>user.handle==='milo');
+  state.mode='live';state.firebaseUser={getIdToken:async()=>'token'};allowRequests=true;
+  win.fetch=async(...args)=>{requests.push(args);return new Response(JSON.stringify({serverId,channels:[{channelId:'demo-voice',participants:[{id:peer.id,profile:peer,muted:false,cameraOn:true,sharing:true}]}],pollAfterMs:1000}),{status:200});};
+  qa.renderSidebar();await tick();await tick();
+  const sidebar=doc.querySelector('[data-presence-view="sidebar"]');assert.match(sidebar.textContent,/Milo James/);assert.equal(doc.querySelector('[data-voice-count="demo-voice"]').textContent,'1');
+  assert.equal(voiceMock,null);assert.equal(voiceCalls.some(call=>call[0]==='join'),false,'Looking at a roster never joins or opens media');
+  state.channelId='demo-voice';qa.renderMain();assert.match(doc.querySelector('.voice-channel-home').textContent,/Milo James/);
+  assert.equal(requests.length,1);assert.equal(requests[0][0],'/v1/servers/'+serverId+'/voice-presence');assert.equal(state.voicePresencePollAfterMs,30000);
+  qa.renderSidebar();await qa.loadVoicePresence();assert.equal(requests.length,1,'Re-rendering does not bypass the roster cooldown');
+});
+
+test('voice rosters ignore blocked or inaccessible participants and clear stale data after an error',async()=>{
+  await demo();const qa=win.__qa,state=qa.state,serverId=state.serverId,peer=state.demoUsers.find(user=>user.handle==='milo'),blocked=state.demoUsers.find(user=>user.handle==='sam');
+  state.blocked=[blocked];state.mode='live';state.firebaseUser={getIdToken:async()=>'token'};allowRequests=true;let fail=false;
+  win.fetch=async(...args)=>{requests.push(args);return fail?new Response(JSON.stringify({error:{code:'rate_limited',message:'Wait.',retryAfter:120}}),{status:429}):new Response(JSON.stringify({serverId,channels:[{channelId:'demo-voice',participants:[{id:peer.id,profile:peer},{id:peer.id,profile:peer},{id:blocked.id,profile:blocked}]},{channelId:'hidden-voice',participants:[{id:'hidden',profile:{id:'hidden',displayName:'Secret player'}}]}]}),{status:200});};
+  qa.renderSidebar();await tick();assert.equal(qa.peopleInVoice('demo-voice').length,1);assert.equal(state.voicePresence.has('hidden-voice'),false);
+  assert.doesNotMatch(doc.querySelector('[data-presence-view="sidebar"]').textContent,/Sam Chen|Secret player/);
+  fail=true;state.voicePresenceNextAt=0;await qa.loadVoicePresence();assert.equal(qa.peopleInVoice('demo-voice').length,0);assert.equal(state.voicePresenceLoaded,false);
+  assert.ok(state.voicePresenceNextAt>=Date.now()+119000);assert.equal(state.voicePresenceRequest,null);
+});
+
+test('hiding the page aborts an in-flight voice roster and a late response cannot repopulate it',async()=>{
+  await demo();const qa=win.__qa,state=qa.state,serverId=state.serverId;state.mode='live';state.firebaseUser={getIdToken:async()=>'token'};allowRequests=true;let complete;
+  win.fetch=(...args)=>{requests.push(args);return new Promise(resolve=>{complete=resolve;});};
+  qa.renderSidebar();await tick();assert.equal(requests.length,1);assert.equal(requests[0][1].signal.aborted,false);
+  Object.defineProperty(doc,'hidden',{configurable:true,value:true});doc.dispatchEvent(new win.Event('visibilitychange'));
+  assert.equal(requests[0][1].signal.aborted,true);assert.equal(state.voicePresenceTimer,null);
+  complete(new Response(JSON.stringify({serverId,channels:[{channelId:'demo-voice',participants:[{id:'late',profile:{id:'late',displayName:'Late player'}}]}]}),{status:200}));await tick();
+  assert.equal(state.voicePresence.size,0);assert.doesNotMatch(doc.body.textContent,/Late player/);
+});
+
+test('server navigation and signout discard old voice rosters and stop scheduled reads',async()=>{
+  await demo();const qa=win.__qa,state=qa.state,serverId=state.serverId;state.mode='live';state.firebaseUser={getIdToken:async()=>'token'};allowRequests=true;let complete;
+  win.fetch=(...args)=>{requests.push(args);return new Promise(resolve=>{complete=resolve;});};
+  qa.renderSidebar();await tick();state.serverId='demo-pixel';qa.renderSidebar();
+  assert.equal(requests[0][1].signal.aborted,true);
+  complete(new Response(JSON.stringify({serverId,channels:[{channelId:'demo-voice',participants:[{id:'old',profile:{id:'old',displayName:'Old server player'}}]}]}),{status:200}));await tick();
+  assert.equal(state.voicePresence.size,0);assert.doesNotMatch(doc.querySelector('#sidebar').textContent,/Old server player/);
+  qa.clearLocalSession();assert.equal(state.voicePresenceTimer,null);assert.equal(state.voicePresenceRequest,null);assert.equal(state.voicePresenceServer,null);
+});
+
+test('the expanded emoji picker inserts at the caret and keeps recent choices without sending',async()=>{
+  await demo();const input=fill('#message-input','GG squad'),count=doc.querySelectorAll('article.message').length;input.focus();input.setSelectionRange(2,2);
+  await click('Add an emoji');fill('input[aria-label="Search emojis"]','controller');await click('Insert 🎮');
+  assert.equal(input.value,'GG🎮 squad');assert.equal(input.selectionStart,4);assert.equal(doc.querySelectorAll('article.message').length,count);assert.equal(doc.querySelector('.emoji-popover'),null);
+  await click('Add an emoji');await click('Recently used');assert.ok(button('Insert 🎮'));await click('Close emoji picker');assert.equal(doc.querySelector('.emoji-popover'),null);
+});
+
+test('emoji selections cannot exceed message limits or change a stale conversation',async()=>{
+  await demo();const qa=win.__qa,state=qa.state,input=doc.querySelector('#message-input');fill('#message-input','x'.repeat(input.maxLength));input.setSelectionRange(input.value.length,input.value.length);
+  await click('Add an emoji');await click('Insert 🎮');assert.equal(input.value.length,input.maxLength);assert.ok(doc.querySelector('.emoji-popover'));
+  const stale=button('Insert ✨');state.session++;stale.click();await tick();assert.equal(input.value.length,input.maxLength);assert.equal(doc.querySelector('.emoji-popover'),null);
+});
+
+test('GIF and image messages omit caption strips while keeping an accessible source action',async()=>{
+  const qa=win.__qa;
+  for(const kind of ['gif','image']){
+    const media=qa.renderMedia({kind,url:kind==='gif'?'https://example.com/portrait.gif':'https://example.com/wide.png'});doc.body.append(media);
+    assert.ok(media.classList.contains('message-media-'+kind));assert.equal(media.querySelector('.media-caption'),null);
+    assert.equal(media.querySelector('img').getAttribute('height'),null);assert.ok(media.querySelector('.message-media-link').getAttribute('aria-label'));
+  }
+});
 
 test('GambCord setup and redesigned demo load without cloud access', async () => {
   assert.match(doc.title, /GambCord/);
@@ -87,7 +244,7 @@ test('GambCord setup and redesigned demo load without cloud access', async () =>
   assert.match(doc.body.textContent, /LOCAL DEMO/);
   assert.equal(doc.querySelectorAll('article.message').length, 7);
   assert.ok(button('Create or join a server'));
-  assert.ok(button('Usage and quota protection'));
+  assert.equal(button('Usage and quota protection'), undefined);
   assert.equal(doc.querySelector('.member-count').textContent, '5');
 });
 
@@ -243,7 +400,8 @@ test('GIF uploads and video links send with safe, opt-in players', async () => {
   Object.defineProperty(picker,'files',{value:[new win.File(['GIF89a'],'wave.gif',{type:'image/gif'})]});picker.dispatchEvent(new win.Event('change'));await tick();
   assert.ok(doc.querySelector('.attachment-draft')); await click('Send message');
   assert.match(lastMessage().querySelector('.message-media img').getAttribute('src'),/^blob:/);
-  assert.match(lastMessage().querySelector('.media-caption').textContent,/GIF/);
+  assert.equal(lastMessage().querySelector('.media-caption'),null);
+  assert.ok(lastMessage().querySelector('.message-media-gif'));
   cooldown(); await click('Attach a video link'); fill('#media-url', 'https://youtu.be/dQw4w9WgXcQ');
   await click('Attach to message'); await click('Send message');
   const video = lastMessage(); assert.equal(video.querySelector('iframe'), null);
@@ -262,7 +420,7 @@ test('the unconfigured demo opens a clearly labeled local Tenor gallery with an 
   const picker=doc.querySelector('.tenor-picker');assert.ok(picker);assert.equal(doc.querySelector('input[aria-label="Choose GIF file"]'),null);
   assert.equal(picker.querySelectorAll('.tenor-gif').length,12);assert.match(picker.textContent,/starter selection/i);
   const search=fill('input[aria-label="Search Tenor GIFs"]','minecraft');
-  assert.equal(picker.querySelectorAll('.tenor-gif').length,1);assert.match(picker.querySelector('.tenor-gif').textContent,/Minecraft/);
+  assert.equal(picker.querySelectorAll('.tenor-gif').length,1);assert.match(picker.querySelector('.tenor-gif').getAttribute('aria-label'),/Minecraft/);
   const browse=[...picker.querySelectorAll('a')].find(node=>node.textContent==='Browse more on Tenor');
   assert.equal(browse.href,'https://tenor.com/search/minecraft-gifs');assert.equal(browse.target,'_blank');assert.match(browse.rel,/noopener/);
   assert.equal(search.maxLength,80);assert.equal(requests.length,0);assert.equal(uploadCalls.length,0);
@@ -272,11 +430,12 @@ test('Tenor selection attaches without auto-sending and preserves the caption an
   await demo();fill('#message-input','Good game everyone!');const count=doc.querySelectorAll('article.message').length;
   await click('Send a GIF');await click('Choose GIF: Good game',doc.querySelector('.tenor-picker'));
   assert.equal(doc.querySelector('.tenor-picker'),null);assert.equal(doc.querySelectorAll('article.message').length,count);
-  assert.equal(doc.querySelector('#message-input').value,'Good game everyone!');assert.match(doc.querySelector('.attachment-draft').textContent,/GIF ready to send/);assert.match(doc.querySelector('.attachment-draft').textContent,/Via Tenor/);
+  assert.equal(doc.querySelector('#message-input').value,'Good game everyone!');assert.match(doc.querySelector('.attachment-draft').textContent,/GIF ready to send/);assert.equal(doc.querySelector('.gif-draft-preview').alt,'Good game');
   assert.match(doc.querySelector('.gif-draft-preview').src,/^https:\/\/media\.tenor\.com\//);
   await click('Send message');const message=lastMessage();assert.equal(message.querySelector('.message-body').textContent,'Good game everyone!');
   assert.match(message.querySelector('.message-media img').src,/^https:\/\/media\.tenor\.com\/.+\.gif$/);
-  const source=message.querySelector('.media-caption a');assert.equal(source.textContent.trim().startsWith('Via Tenor'),true);assert.match(source.href,/^https:\/\/tenor\.com\/view\//);
+  assert.equal(message.querySelector('.media-caption'),null);
+  const source=message.querySelector('.message-media-link');assert.match(source.getAttribute('aria-label'),/Tenor/);assert.match(source.href,/^https:\/\/media\.tenor\.com\//);
   assert.equal(uploadCalls.filter(call=>call[0]==='upload').length,0);assert.equal(requests.length,0);
 });
 
@@ -321,9 +480,9 @@ test('live picker automatically finds Tenor GIFs, reuses cached searches, and at
   assert.equal(doc.querySelector('.tenor-picker').dataset.mode,'live');assert.ok(button('Choose GIF: Minecraft victory'));assert.match(doc.querySelector('.tenor-results-status').textContent,/1 GIF from Tenor/);
   await click('Cancel',doc.querySelector('.modal'));await click('Send a GIF');assert.equal(requests.length,1,'reopening the same search must use the session cache');
   await click('Choose GIF: Minecraft victory');assert.equal(doc.querySelectorAll('article.message').length,count);assert.equal(state.mediaDrafts.get(state.channelId).url,liveTenorGif.url);
-  assert.equal(doc.querySelector('#message-input').value,'A victory for the squad');assert.match(doc.querySelector('.attachment-draft').textContent,/Via Tenor/);
+  assert.equal(doc.querySelector('#message-input').value,'A victory for the squad');assert.equal(doc.querySelector('.gif-draft-preview').src,liveTenorGif.url);
   state.mode='demo';await click('Send message');assert.equal(lastMessage().querySelector('.message-media img').src,liveTenorGif.url);
-  assert.equal(lastMessage().querySelector('.media-caption a').href,liveTenorGif.url);assert.match(lastMessage().querySelector('.media-caption').textContent,/Via Tenor/);
+  assert.equal(lastMessage().querySelector('.message-media-link').href,liveTenorGif.url);assert.equal(lastMessage().querySelector('.media-caption'),null);
 });
 
 test('closing a live GIF picker aborts its authenticated request and does not cache a late result',async()=>{
@@ -381,7 +540,7 @@ test('recently saved upstream results remain honestly labeled after the picker r
 
 test('reactions add/remove and the full supported emoji palette is available', async () => {
   await demo(); const article = doc.querySelector('article.message'); const id = article.dataset.messageId;
-  await click('React to message', article); assert.equal(doc.querySelectorAll('.modal .emoji-grid button').length, 24);
+  await click('React to message', article); assert.equal(doc.querySelectorAll('.emoji-popover .emoji-grid button').length, EMOJI_VALUES.length);
   await click('React with 🚀');
   let message = doc.querySelector(`[data-message-id="${id}"]`);
   assert.ok(button('Remove 🚀 reaction, 1 person', message));
@@ -834,9 +993,9 @@ test('adjusting and cancelling artwork releases pending files, while cancelled c
 
 test('artwork removal is explicit and saving unrelated profile changes keeps existing legacy images',async()=>{
   await demo();const state=win.__qa.state;state.mode='live';state.firebaseUser={getIdToken:async()=> 'qa-token'};allowRequests=true;state.user.avatarUrl='https://images.example.com/legacy.png';state.user.bannerAssetId='committed-banner';
-  win.fetch=async(url,options)=>{requests.push([url,options]);const body=JSON.parse(options.body);return{ok:true,status:200,headers:{get:()=>null},json:async()=>({user:{...state.user,...body}})};};
+  win.fetch=async(url,options)=>{requests.push([url,options]);if(url.endsWith('/voice-presence'))return new Response(JSON.stringify({serverId:state.serverId,channels:[]}),{status:200});assert.equal(url,'/v1/profile');const body=JSON.parse(options.body);return{ok:true,status:200,headers:{get:()=>null},json:async()=>({user:{...state.user,...body}})};};
   win.__qa.showEditProfile();fill('#profile-bio','Unrelated edit');await click('Save profile');const keep=JSON.parse(requests[0][1].body);assert.equal(Object.hasOwn(keep,'avatarAssetId'),false);assert.equal(Object.hasOwn(keep,'avatarUrl'),false);assert.equal(Object.hasOwn(keep,'bannerAssetId'),false);
-  win.__qa.showEditProfile();await click('Remove profile picture');await click('Remove profile banner');await click('Save profile');const removed=JSON.parse(requests[1][1].body);assert.equal(removed.avatarAssetId,null);assert.equal(removed.bannerAssetId,null);assert.equal(removed.avatarUrl,'');assert.equal(removed.bannerUrl,'');
+  win.__qa.showEditProfile();await click('Remove profile picture');await click('Remove profile banner');await click('Save profile');const updates=requests.filter(([url])=>url==='/v1/profile');assert.equal(updates.length,2);const removed=JSON.parse(updates[1][1].body);assert.equal(removed.avatarAssetId,null);assert.equal(removed.bannerAssetId,null);assert.equal(removed.avatarUrl,'');assert.equal(removed.bannerUrl,'');
   assert.equal(uploadCalls.some(c=>c[0]==='artwork-delete'&&c[1]==='committed-banner'),false,'Saved asset lifecycle belongs to the backend, not pending deletion');
 });
 

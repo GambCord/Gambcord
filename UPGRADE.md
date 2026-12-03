@@ -1,6 +1,6 @@
-# Upgrade to GambCord v5.2
+# Upgrade to GambCord v5.3
 
-**Already on v5.0 or v5.1?** Use [UPDATE-5.2.md](UPDATE-5.2.md). Automatic Tenor search requires the new Worker and website; it does not require a new database migration or API key.
+**Already on v5.0, v5.1, or v5.2?** Use [UPDATE-5.3.md](UPDATE-5.3.md). The voice roster, username onboarding, admin-only usage, and emoji changes require the updated Worker and website. Existing v5 databases need no new migration or API key. Automatic Tenor search from v5.2 is included.
 
 Use this guide for DonutCord v1 or GambCord v2/v3/v4. Version 5 adds seven detailed gaming profile scenes, uploaded/cropped profile and server artwork, and a shared Minecraft matchmaking queue with temporary text and two-person voice. Version 5.2 also includes the profile-picture fix and automatic Tenor search. The database upgrade is additive: existing accounts, servers, messages, friendships, roles, and profile settings remain.
 
@@ -100,7 +100,7 @@ Existing avatars/banners using URLs continue to display. Edit profile or server 
 4. Open **Minecraft queue** on both accounts. Choose compatible editions and **Find a player**. Confirm a two-person match, temporary text, and a voice room joined muted. Enable microphones and check real audio on two devices.
 5. Select **Skip & find next**. The old voice/text match must end. The other account can search again; recent-partner avoidance means a third eligible account is useful for this test. Check **Add friend**, **Block player**, and **Leave queue** as described in [QUEUE-SETUP.md](QUEUE-SETUP.md).
 6. Check chat image/GIF uploads, group membership, blocking, password/username recovery, roles, timeout, kick, ban, and server voice mute. Avoid repeating email-link tests unnecessarily because the provider allowance is small.
-7. Click **GIF** in a text conversation. Confirm gaming results load automatically, then search for another subject, choose a GIF, and send it with a caption. If the picker shows the starter gallery instead, check the v5.2 Worker deployment and the search status described in [UPDATE-5.2.md](UPDATE-5.2.md).
+7. Click **GIF** in a text conversation. Confirm gaming results load automatically, then search for another subject, choose a GIF, and send it with a caption. If the picker shows the starter gallery instead, check the current v5.3 Worker deployment and the search status described in [UPDATE-5.2.md](UPDATE-5.2.md).
 8. Temporarily set `FIRESTORE_ENABLED="false"`, redeploy, and confirm text/image history works in D1 fallback mode. Restore it afterward. This checks message fallback, not a Firebase Authentication or D1 outage.
 
 Follow the [live voice checklist](VOICE-SETUP.md#8-live-acceptance-checklist) for camera, screen share, autoplay, network compatibility, and optional relay behavior.

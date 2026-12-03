@@ -1,8 +1,8 @@
 # GambCord
 
-**GambCord v5.2** is a Discord-inspired gaming community app with automatic Tenor GIF search, detailed animated gaming profiles, cropped avatar/banner uploads, a global Minecraft voice-and-text queue, dedicated voice channels, camera and screen sharing, friend groups, compact profile popouts, roles, moderation, and account recovery. Host the static website on GitHub Pages, use Firebase for email accounts, and run the shared backend on Cloudflare Workers, D1, and SQLite Durable Objects.
+**GambCord v5.3** is a Discord-inspired gaming community app with automatic Tenor GIF search, detailed animated gaming profiles, cropped avatar/banner uploads, a global Minecraft voice-and-text queue, dedicated voice channels, camera and screen sharing, friend groups, compact profile popouts, roles, moderation, and account recovery. Host the static website on GitHub Pages, use Firebase for email accounts, and run the shared backend on Cloudflare Workers, D1, and SQLite Durable Objects.
 
-**New in 5.2:** the GIF button automatically loads gaming GIFs from Tenor and searches for what you type. Results use a cached, rate-limited backend route, with the starter gallery available if live search is unavailable. Existing v5/v5.1 users need to update **both the Worker and website**; see [UPDATE-5.2.md](UPDATE-5.2.md). The v5.1 profile-picture fix is included.
+**New in 5.3:** see voice participants before joining, choose your own username during signup, send GIFs without enlarged black frames or noisy caption strips, restrict app-wide usage to deployment admins, and use a searchable emoji picker with categories and recent choices. Existing v5 users need to update **both the Worker and website**; see [UPDATE-5.3.md](UPDATE-5.3.md). Automatic Tenor search and the profile-picture fix are included.
 
 ## Start here
 
@@ -18,7 +18,7 @@ The website needs no frontend build step. Use HTTP/HTTPS; double-clicking `web/i
 
 | Area | Included |
 | --- | --- |
-| Accounts | Firebase email/password signup, verification, sign-out, rate-limited password reset and verified username recovery. |
+| Accounts | Chosen unique usernames, Firebase email/password signup, verification, sign-out, rate-limited password reset and verified username recovery. |
 | Communities | Servers, dedicated text and voice channels, invitations, member counts, and server banners. |
 | Friends and groups | Friend requests, accept/decline/cancel, unfriend, one-to-one DMs, and groups of up to 10 members selected from accepted friends. Owners can rename groups, add friends, or remove members. |
 | Blocking | Block/unblock from profiles and menus; blocked list; prevents direct messages, calls, requests, and group invitations between blocked accounts. Shared-chat messages from people you block are hidden for you. |
@@ -118,9 +118,10 @@ Keep Firebase on Spark and Cloudflare on Workers Free for the free default. Opti
 | `backend/` | Worker, additive D1 schema, rules, config, credential helpers. |
 | `.github/workflows/` | Optional backend and Pages deployments. |
 | `SETUP.md` / `START-HERE.html` | Complete setup and feature guide. |
-| `UPDATE-5.2.md` | Update an existing v5/v5.1 deployment for automatic Tenor search, including the required Worker redeployment. |
+| `UPDATE-5.3.md` | Current update instructions, five issue fixes, and deployment-admin UID configuration. |
+| `UPDATE-5.2.md` | Earlier automatic Tenor search update and provider integration details. |
 | `UPDATE-5.1.md` | Historical v5.1 notes: profile-picture fix and the original starter gallery. |
-| `UPGRADE.md` | Preserve an older deployment while updating to v5.2. |
+| `UPGRADE.md` | Preserve an older deployment while updating to v5.3. |
 | `VOICE-SETUP.md` | Voice, camera, screen sharing, server mute, relay, and live checks. |
 | `QUEUE-SETUP.md` | Minecraft queue deployment, usage, limits, and two-account checks. |
 | `API-V5.md` | Artwork upload/commit protocol, gaming effects, and Minecraft queue API. |

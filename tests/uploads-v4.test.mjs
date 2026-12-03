@@ -26,6 +26,7 @@ const count = () => Number(env.DB.sqlite.prepare("SELECT value FROM app_state WH
 const size = () => Number(env.DB.sqlite.prepare("SELECT value FROM app_state WHERE key='upload_bytes'").get().value);
 
 test('real binary routes preserve PNG/GIF bytes, private headers, CORS and canonical metadata', async () => {
+  assert.equal((await call(worker,env,'/v1/register',{uid:'eve',method:'POST',body:{handle:'eve'}})).status,200);
   for (const [bytes, mime] of [[PNG, 'image/png'], [GIF, 'image/gif']]) {
     const created = await upload({ bytes, mime }); assert.equal(created.status, 200, JSON.stringify(created.data));
     assert.equal(created.data.media.mime, mime); assert.equal(created.data.media.size, bytes.length); assert.equal(created.data.media.width, 1);

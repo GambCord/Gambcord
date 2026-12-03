@@ -1,4 +1,95 @@
-# GambCord 5.2.0 — validation report
+# GambCord 5.3.0 — validation report
+
+Prepared **3 December 2026**.
+
+## Current release results
+
+**403 automated tests pass, with no failures or skips.** The current frontend was also exercised in a real Chrome browser through the managed local preview. The production Worker bundles successfully and starts in native local workerd. These are development checks; no production account or website was deployed.
+
+| Current suite | Passed |
+| --- | ---: |
+| Root backend/security, SQL integration, client transport, crop, GIF, and emoji tests | 304 |
+| Main frontend DOM workflows, including the five requested fixes | 88 |
+| Emoji picker and GIF presentation DOM tests | 6 |
+| Browser-focus event sequencing regressions | 5 |
+| **Total** | **403** |
+
+Run from the project root with Node.js 24 or newer:
+
+```sh
+npm test
+npm run check
+```
+
+Run the frontend tests separately:
+
+```sh
+cd qa
+npm install
+npm test
+```
+
+The root suite runs actual Worker routes and SQL using Node's SQLite adapter. Firebase tokens have test-generated signatures; Google discovery, email, Firestore, and provider responses use controlled fixtures. No live verification emails are sent by the tests. The frontend suite runs the actual app and picker modules in jsdom with explicit voice, upload, auth, and network adapters.
+
+## Five issue fixes covered
+
+### Voice rosters before joining
+
+Backend tests exercise the server-wide presence endpoint and actual authorization queries: members can see permitted voice channels without requesting a join ticket, while hidden channels, blocked peers, removed/banned users, disabled accounts, timeouts, expired sessions, and membership/privacy races are filtered or denied. Results are bounded by the existing server/channel and six-peer limits. The endpoint does not call Firestore.
+
+Frontend tests confirm participant names and counts appear in the channel list and voice page before a VoiceSession is created. One request covers the current server; repeated rendering does not bypass its 30-second minimum. Tests cover hidden-page cancellation, server navigation, sign-out, late responses, filtering blocked/duplicate/unknown peers, and clearing stale data with Retry-After backoff.
+
+### Chosen usernames
+
+Registration tests cover verified-email requirements, validation and case normalization, unique-name conflicts and concurrent claims, idempotent retries, and disabled users. Bootstrap no longer creates a generated handle. Existing accounts are preserved.
+
+Frontend tests enter a username through the real signup controls, preserve it by Firebase UID through the verification step, and verify the exact registration payload. They cover taken names, retrying with the same signed-in account, missing-profile completion, different-account isolation, optional browser storage, and absence of email/password in the saved username draft.
+
+### Private usage information
+
+Tests verify exact Firebase UID matching against APP_ADMIN_UIDS. Community ownership, moderator roles, usernames, and client-supplied fields cannot grant deployment administration. Ordinary users are denied /v1/status and receive only the allowlisted connection state from other responses; counters, limits, reset times, and detailed provider reasons are removed.
+
+Frontend tests check hidden quota controls for ordinary accounts, explicit admin visibility, sanitizing cached status, closing an open dashboard on capability revocation, and removing stale controls after a backend admin denial.
+
+### GIF presentation
+
+Existing upload, media URL validation, opt-in video, Tenor search, provider caching, and stale-picker tests still pass. Updated assertions require image/GIF messages to omit the large caption strip while retaining accessible source actions. GIF picker tests check intrinsic image dimensions, hidden title overlays, attribution in the footer, and usable error states.
+
+Real-browser inspection verified a portrait GIF whose source was 141 × 200 pixels rendered as a 141 × 200 image in a matching 141 × 200 transparent container, with no caption strip. The picker grid was measured after loading mixed-aspect GIFs: the next row began 10 pixels below the previous row, with no overlap. Natural row sizing was corrected after this check exposed shrinking grid tracks.
+
+### Rich emoji picker
+
+The shared catalog contains 218 unique supported emojis in eight categories. Tests cover catalog/backend compatibility, search names and aliases, gaming terms, bounded recent choices, account isolation, unavailable storage, safe selection, keyboard navigation, Escape, stale disposal, composer caret replacement, message length limits, reactions, and the existing eight-reaction-type ceiling.
+
+The real browser exposed two gaps beyond the original DOM tests: an obsolete absolute-position rule collapsed the new popover, and an intermediate blur could close it before a mouse/touch selection. Both were fixed. Five dedicated event-sequence regressions model pointer press, blur to body, a microtask checkpoint, and the later focus/click. Browser retesting confirmed insertion and reaction selection through actual mouse clicks. The popup and gaming category were visually inspected within the desktop viewport.
+
+## Native runtime and packaging
+
+Wrangler **4.168.0** bundled the direct production Worker, including web/emoji-data.js: **268.50 KiB / 65.49 KiB gzip**. The shared data file must remain available at that relative path when deploying the backend.
+
+The native local workerd health check returned HTTP 200:
+
+```json
+{"ok":true,"app":"GambCord","version":"5.3.0"}
+```
+
+The local runtime was stopped after the check. Version 5.3 needs no new database schema or Durable Object migration for an existing v5 installation, and the voice wire protocol remains version 4. Older native queue, upload and WebRTC evidence is retained below as historical evidence, not a claim that those live media scenarios were rerun for this update.
+
+The configuration checker passes its credential-safety check and reports the intentionally blank project settings in the full template. The update archive excludes web/config.js and backend/wrangler.toml so copying it over an existing project preserves those settings. The guide explains adding APP_ADMIN_UIDS manually and deploying both the Worker and frontend.
+
+## Remaining checks on your deployment
+
+Actual Firebase account/email delivery and cross-account voice visibility still require the configured production backend. After updating both parts, follow UPDATE-5.3.md with two accounts: join voice in one and view the roster in the other, verify a chosen username, confirm ordinary/admin usage access, and send a portrait GIF and a reaction.
+
+No live microphone, camera, screen capture, peer-to-peer audio/video delivery, TURN relay, mobile-browser layout, or production quota exhaustion was tested in this update. The rate limiter and fallback retain their prior coverage and finite provider limits. A voice roster is a bounded snapshot; remote joins/leaves appear on the next refresh, not instant push notifications. Emoji browsing remains local and does not spend Firebase reads.
+
+---
+
+## Archived v5.2 validation evidence
+
+The remainder records the earlier release's checks and limitations as originally documented. Its counts, dates, and statements about unavailable browser verification are historical; the current v5.3 results above supersede them.
+
+### GambCord 5.2.0
 
 Prepared **1 December 2026**.
 

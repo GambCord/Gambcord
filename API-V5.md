@@ -1,10 +1,94 @@
 # GambCord v5 API additions
 
-Version `5.2.0` keeps the `/v1` HTTP prefix and **voice protocol 4**. This document covers automatic Tenor search, uploaded profile/server artwork, the expanded effect catalog, and the Minecraft matching queue. [API-V4.md](API-V4.md) remains the reference for ordinary channels, chat attachments, friend groups, blocking, recovery, moderation, and the four-slot camera/screen-sharing protocol. Its statement that profiles and server banners require hosted image URLs is superseded here. Older voice protocol 3 clients must still upgrade.
+Version `5.3.0` keeps the `/v1` HTTP prefix and **voice protocol 4**. This document covers explicit username registration, administrator-only usage details, server voice rosters, the shared emoji catalog, automatic Tenor search, uploaded profile/server artwork, the expanded effect catalog, and the Minecraft matching queue. [API-V4.md](API-V4.md) remains the reference for ordinary channels, chat attachments, friend groups, blocking, recovery, moderation, and the four-slot camera/screen-sharing protocol. Its statements about automatic profile creation and hosted image URLs are superseded here. Older voice protocol 3 clients must still upgrade.
 
 Except for the existing public/recovery routes and ticket-authenticated WebSocket upgrades, API calls require a verified Firebase ID token in `Authorization: Bearer …`. Browser requests must use an allowed website origin. WebSocket upgrades require a nonempty, exactly allowed `Origin`; their short-lived tickets replace a bearer header. Never place a Firebase ID token in a URL. Ordinary errors retain `{error:{code,message,retryAfter?}}`, with `Retry-After` on applicable HTTP failures. Timestamps are epoch milliseconds; retry delays are seconds.
 
-Implementation references: [artwork.js](backend/src/artwork.js), [social.js](backend/src/social.js), [community.js](backend/src/community.js), [queue.js](backend/src/queue.js), [voice.js](backend/src/voice.js), and [uploads.js](backend/src/uploads.js).
+Implementation references: [index.js](backend/src/index.js), [admin.js](backend/src/admin.js), [artwork.js](backend/src/artwork.js), [social.js](backend/src/social.js), [community.js](backend/src/community.js), [queue.js](backend/src/queue.js), [voice.js](backend/src/voice.js), and [uploads.js](backend/src/uploads.js).
+
+## Explicit username registration — v5.3
+
+Creating a Firebase email/password account and creating its GambCord profile are separate steps. The client collects a required username during signup, saves that intent while email verification is pending, and completes registration with a refreshed, verified Firebase ID token. The backend never derives a username from an email address or generates a substitute username.
+
+```http
+POST /v1/register
+Authorization: Bearer <verified Firebase ID token>
+Content-Type: application/json
+
+{"handle":"your_username","displayName":"Your display name"}
+```
+
+`handle` is trimmed and lowercased, then must contain 3–24 ASCII letters, digits, or underscores (`[a-z0-9_]`). It must be unique across this deployment. `displayName` is optional, defaults to the normalized handle, and must contain 1–40 characters. Client-supplied account IDs are ignored; the verified Firebase token identifies the account. A successful response is `{user:<ordinary enriched profile>}` with HTTP 200.
+
+The database's unique constraint decides concurrent username claims. A taken handle returns `409 handle_taken`; the account remains unregistered and may retry with another chosen name. Registration for an existing Firebase UID returns its existing profile unchanged, even if a different valid handle was submitted. It cannot rename an existing profile. Existing accounts keep their usernames, including older generated `gamb_…` handles; use the existing `POST /v1/profile` route to change them.
+
+An authenticated account without a GambCord profile receives `409 profile_required` from `GET /v1/bootstrap` and ordinary account routes. Clients must show a finish-registration form for that same Firebase account, including after a reload where signup intent is missing. Do not create a second Firebase account, retry bootstrap in a loop, or silently choose a random handle. Email verification is still required for `/v1/register`; unverified accounts receive the existing `403 email_not_verified`. The existing origin, API rate, and daily D1/application limits apply before registration writes. A registration call reserves 100 D1 reads and 24 writes as conservative application counters.
+
+## Deployment-administrator capability and usage details — v5.3
+
+Configure `APP_ADMIN_UIDS` in the Worker environment as a comma-separated list of exact Firebase Authentication UIDs. Whitespace around entries is ignored. An absent/empty value grants this capability to nobody. Server ownership, community roles, display names, profile fields, and being the first user never grant app administration.
+
+`GET /v1/bootstrap` includes:
+
+```json
+{"capabilities":{"appAdmin":false}}
+```
+
+The existing `GET /v1/status` route now requires that deployment capability and otherwise returns `403 app_admin_required`. Configured administrators still receive detailed usage/reservation counts, limits, reset time, and provider status reasons. Disabled or unverified accounts remain unable to access authenticated routes, even if their UID is configured.
+
+For ordinary users, every route that returns a top-level `status` object—including bootstrap, message pages, sends, edits, deletions, and reactions—returns only this shape:
+
+```json
+{"status":{"mode":"backup","reason":"Chat is connected."}}
+```
+
+`mode` is `firestore` or `backup`. Normal responses omit read/write reservations, request counts, limits, reset times, and detailed provider failure reasons. Filtering happens on the backend, so hiding an interface element is not the authorization boundary. Upload/artwork responses do not expose app-wide status counters. Ordinary validation/rate-limit errors retain their existing error codes, user-action explanations, and retry delays.
+
+## Server voice presence before joining — v5.3
+
+`GET /v1/servers/:serverId/voice-presence` reads the live roster for the selected server. It requires an enabled, registered, verified account with current server membership. It does not request a join ticket, access microphone/camera, connect a voice session, or use Firestore.
+
+```json
+{
+  "serverId":"server-id",
+  "updatedAt":1796083200000,
+  "pollAfterMs":30000,
+  "channels":[{
+    "channelId":"voice-channel-id",
+    "participants":[{
+      "id":"firebase-user-id",
+      "profile":{
+        "id":"firebase-user-id","uid":"firebase-user-id",
+        "displayName":"Player","handle":"player","color":"#a79aff",
+        "avatarUrl":"","avatarAssetId":null,"effect":"none"
+      },
+      "permissions":{"speak":true,"share":true,"camera":true,"serverMuted":false},
+      "muted":false,"deafened":false,"sharing":false,"cameraOn":false
+    }]
+  }]
+}
+```
+
+IDs, timestamps, and profile values above are illustrative. The shape reuses the existing voice `publicPeer` representation; profiles are snapshots from the active voice session. Empty, visible voice channels are included. Hidden channels are omitted entirely. Responses contain at most 20 channels and six participants per channel. DM, group, and Minecraft queue calls are not exposed through this server endpoint.
+
+The backend reads the existing server Durable Object once and filters its sockets through current membership, bans, timeouts, account state, and either-direction blocks. Expired voice leases/sessions are removed. Membership/block filtering and the final authorization revision check share a D1 transaction. A concurrent server permission change returns `409 permissions_changed` with no roster; discard any cached result and refresh the server. Missing or disabled voice configuration returns `503 voice_not_configured`.
+
+Clients should request only the selected server while the tab is visible and online, and skip polling if it has no visible voice channels. Respect the returned `pollAfterMs` between normal refreshes (currently 30 seconds); slower idle refreshes are encouraged. Cancel old requests and clear cached presence on logout, server changes, and authorization failure. Initial selection and known join/leave events may trigger an immediate refresh. This endpoint is a polling snapshot; it is not an instant push notification for every member change.
+
+All existing API/daily safety limits remain active. Each presence call conservatively reserves 1,800 D1 reads and 16 writes, covering bounded membership/role/permission reads rather than one request per voice channel. These are application reservations, not provider billing measurements. Voice media remains peer-to-peer.
+
+## Shared emoji catalog and reactions — v5.3
+
+The composer/reaction picker and backend share the data-only [emoji-data.js](web/emoji-data.js) catalog. It exports `EMOJI_CATALOG` (entries containing `emoji`, `name`, `category`, `keywords`, and `aliases`), `EMOJI_VALUES`, `EMOJI_CATEGORIES`, and `POPULAR_EMOJIS`. The shipped catalog contains 218 Unicode emoji values and retains all previously supported reaction values. No emoji service/API key is required.
+
+The existing reaction endpoint and payload remain unchanged:
+
+```text
+POST /v1/channels/:channelId/messages/:messageId/reactions
+{"emoji":"🎮","active":true}
+```
+
+Only catalog emoji are accepted for reactions; arbitrary strings and concatenated sequences return `400 invalid_reaction`. The legacy plain heart `❤` is normalized to `❤️`. One message still supports at most eight distinct reaction types, with idempotent add/remove operations, viewer-specific `me` flags, and the existing shared content-action rate and storage limits. Emoji inserted into message text remain ordinary text, subject to existing message validation and limits.
 
 ## Automatic Tenor search — v5.2
 

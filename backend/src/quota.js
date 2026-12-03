@@ -42,6 +42,10 @@ export function routeReservation(method, path) {
   if (method === 'POST' && /\/uploads$/.test(path)) return { reads: 5000, writes: 160 };
   if (method === 'POST' && /\/artwork\/(?:avatar|banner|icon)$/.test(path)) return { reads: 5000, writes: 200 };
   if (method === 'GET' && path === '/v1/bootstrap') return { reads: 16000, writes: 16 };
+  // A single selected-server presence read covers up to twenty voice channels.
+  // It reads bounded memberships/roles/overrides once; DO sockets and
+  // media do not consume Firestore reads or per-channel D1 polls.
+  if (method === 'GET' && /^\/v1\/servers\/[^/]+\/voice-presence$/.test(path)) return { reads: 1800, writes: 16 };
   if (method === 'GET' && /^\/v1\/servers\//.test(path)) return { reads: 3000, writes: 16 };
   if (method === 'GET' && path === '/v1/friends') return { reads: 800, writes: 16 };
   if (method === 'GET' && (path === '/v1/blocks' || /^\/v1\/groups\//.test(path))) return { reads: 400, writes: 16 };
@@ -56,6 +60,7 @@ export function routeReservation(method, path) {
   if (/^\/v1\/groups(?:\/|$)/.test(path)) return { reads: 2500, writes: 80 };
   if (/^\/v1\/friends(?:\/|$)/.test(path)) return { reads: 800, writes: 24 };
   if (path === '/v1/profile') return { reads: 3000, writes: 100 };
+  if (path === '/v1/register') return { reads: 100, writes: 24 };
   if (method === 'PATCH' && /^\/v1\/servers\/[^/]+$/.test(path)) return { reads: 4000, writes: 160 };
   // Deleting one role can cascade to 100 members and 20 channel overrides.
   if (method === 'DELETE' && /^\/v1\/servers\/[^/]+\/roles\//.test(path)) return { reads: 2500, writes: 800 };

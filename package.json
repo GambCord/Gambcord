@@ -1,6 +1,6 @@
 {
   "name": "gambcord",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "private": true,
   "description": "GambCord gaming community chat with animated gaming profiles, cropped artwork uploads, a global Minecraft voice queue, friend groups, moderation, Firebase accounts and a quota-protected D1 fallback.",
   "type": "module",

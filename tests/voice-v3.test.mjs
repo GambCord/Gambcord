@@ -156,6 +156,102 @@ test('DM rooms use their own two-person signaling scope', async () => {
   assert.match(first.key, /^d\./); assert.equal(first.welcome.maxPeers, 2); assert.equal(second.welcome.peers[0].id, 'alice');
 });
 
+test('server voice presence shows current people before joining without issuing a ticket or reading Firestore', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env), alice=await join(channel.id);
+  const beforeGoogle=google.firestoreCalls().length;
+  const beforeTickets=structuredClone(await alice.ctx.storage.get('tickets'));
+  const beforeRates=structuredClone((await alice.ctx.storage.get('control')).rates);
+  rooms.hibernate(alice.key);
+  const presence=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'}));
+  assert.equal(presence.serverId,server.id); assert.equal(presence.pollAfterMs,30000);
+  assert.deepEqual(presence.channels.map(item=>item.channelId),[channel.id]);
+  assert.equal(presence.channels[0].participants[0].id,'alice');
+  assert.equal(presence.channels[0].participants[0].profile.handle,alice.welcome.peers[0]?.profile.handle || alice.socket.data.profile.handle);
+  assert.equal(presence.channels[0].participants[0].muted,true);
+  assert.equal(presence.channels[0].participants[0].connectionId,undefined);
+  assert.deepEqual(await alice.ctx.storage.get('tickets'),beforeTickets);
+  assert.deepEqual((await alice.ctx.storage.get('control')).rates,beforeRates);
+  assert.equal(google.firestoreCalls().length,beforeGoogle);
+  assert.equal(alice.ctx.sockets.filter(socket=>!socket.data.closed).length,1);
+});
+
+test('voice presence includes empty rooms and cannot reveal hidden channels or another server', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env);
+  const hidden=ok(await post(`/v1/servers/${server.id}/channels`,{name:'private-voice',kind:'voice'})).channel;
+  ok(await override(hidden,['viewChannel']));
+  await join(hidden.id);
+  const presence=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'}));
+  assert.deepEqual(presence.channels,[{channelId:channel.id,participants:[]}]);
+  const denied=await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'outsider'});
+  assert.equal(denied.status,403); assert.equal(denied.data.error.code,'not_a_member');
+  const visible=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`));
+  assert.equal(visible.channels.find(item=>item.channelId===hidden.id).participants[0].id,'alice');
+});
+
+test('voice presence removes expired sessions without requiring the viewer to join', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env), alice=await join(channel.id);
+  now+=VOICE_LIMITS.leaseMs+1;
+  const presence=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'}));
+  assert.deepEqual(presence.channels,[{channelId:channel.id,participants:[]}]);
+  assert.equal(alice.socket.closed.code,4000);
+});
+
+test('voice presence respects current blocks in either direction', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env); await join(channel.id);
+  ok(await post('/v1/blocks',{userId:'bob'}));
+  const presence=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'}));
+  assert.deepEqual(presence.channels[0].participants,[]);
+  ok(await call(worker,env,'/v1/blocks/bob',{method:'DELETE'}));
+  ok(await post('/v1/blocks',{userId:'alice'},'bob'));
+  const reverse=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'}));
+  assert.deepEqual(reverse.channels[0].participants,[]);
+});
+
+test('voice presence filters a kicked member even when the signaling invalidation failed', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env), bob=await join(channel.id,'bob');
+  rooms.failInvalidate=true;
+  ok(await post(`/v1/servers/${server.id}/members/bob/moderate`,{action:'kick'}));
+  assert.equal(bob.socket.closed,null);
+  const presence=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`));
+  assert.deepEqual(presence.channels[0].participants,[]);
+  assert.equal((await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'})).status,403);
+});
+
+test('an incoming block committed while presence is loading removes the peer before the response', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env), alice=await join(channel.id);
+  const original=alice.room.fetch.bind(alice.room);
+  alice.room.fetch=async request=>{
+    const response=await original(request);
+    if(new URL(request.url).pathname==='/presence') await env.DB.prepare('INSERT INTO user_blocks(blocker_id,blocked_id,created_at) VALUES(?,?,?)').bind('alice','bob',Date.now()).run();
+    return response;
+  };
+  const presence=ok(await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'}));
+  assert.deepEqual(presence.channels[0].participants,[]);
+  assert.equal(alice.socket.closed,null,'privacy comes from canonical data even before the voice room is notified');
+});
+
+test('a concurrent viewer permission change fences a presence response', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env), alice=await join(channel.id);
+  const original=alice.room.fetch.bind(alice.room);
+  alice.room.fetch=async request=>{
+    const response=await original(request);
+    if(new URL(request.url).pathname==='/presence') await env.DB.prepare('DELETE FROM memberships WHERE server_id=? AND user_id=?').bind(server.id,'bob').run();
+    return response;
+  };
+  const denied=await call(worker,env,`/v1/servers/${server.id}/voice-presence`,{uid:'bob'});
+  assert.equal(denied.status,409); assert.equal(denied.data.error.code,'permissions_changed');
+  assert.equal(denied.data.channels,undefined);
+});
+
+test('internal presence reads are bounded and public URLs cannot access internal room operations', async () => {
+  const {server,channel}=await setupTwoMembers(worker,env);
+  assert.equal((await internal(`s.${server.id}`,'/presence',{channelIds:Array.from({length:21},(_,i)=>`room${i}`)})).status,400);
+  assert.equal((await internal(`s.${server.id}`,'/presence',{channelIds:['../private']})).status,400);
+  const data=ok(await internal(`s.${server.id}`,'/presence',{channelIds:[channel.id,channel.id]}));
+  assert.deepEqual(data.channels,[{channelId:channel.id,participants:[]}]);
+  assert.equal((await call(worker,env,`/v1/voice/s.${server.id}/presence`)).status,404);
+});
+
 test('ban immediately closes the target voice session, wipes its ticket and preserves other members', async () => {
   const { server, channel } = await setupTwoMembers(worker, env), alice = await join(channel.id), bob = await join(channel.id, 'bob');
   ok(await post(`/v1/servers/${server.id}/members/bob/moderate`, { action: 'ban', reason: 'Voice test' }));

@@ -153,6 +153,29 @@ test('reactions are idempotent, viewer-specific, and never stored as personalize
   assert.equal((await post(path, { emoji: '<img src=x onerror=alert(1)>', active: true }, 'bob')).status, 400);
 });
 
+test('expanded picker reactions are accepted while the eight-type limit and validation remain enforced', async () => {
+  const { channel } = await setupTwoMembers(worker, env);
+  const message = ok(await send(channel.id)).message;
+  const path = `/v1/channels/${channel.id}/messages/${message.id}/reactions`;
+  const emojis = ['😀','😎','🥳','🐱','🍕','🚀','🎮','🏆'];
+  for (const emoji of emojis) {
+    await cooldown('bob');
+    const result = ok(await post(path, { emoji, active: true }, 'bob'));
+    assert.deepEqual(result.reactions.find(item => item.emoji === emoji), { emoji, count: 1, me: true });
+  }
+  await cooldown('bob');
+  const ninth = await post(path, { emoji: '❤️', active: true }, 'bob');
+  assert.equal(ninth.status, 409); assert.equal(ninth.data.error.code, 'reaction_limit');
+  const invalid = await post(path, { emoji: '😀😎', active: true }, 'bob');
+  assert.equal(invalid.status, 400); assert.equal(invalid.data.error.code, 'invalid_reaction');
+  assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM message_reaction_counts WHERE message_id=?').get(message.id).n, 8);
+  await cooldown('bob');
+  ok(await post(path, { emoji: '😀', active: false }, 'bob'));
+  await cooldown('bob');
+  const heart = ok(await post(path, { emoji: '❤', active: true }, 'bob'));
+  assert.deepEqual(heart.reactions.find(item => item.emoji === '❤️'), { emoji: '❤️', count: 1, me: true });
+});
+
 test('media-only sends validate URLs and respect embed permissions on the backend', async () => {
   const { server, channel } = await setupTwoMembers(worker, env);
   const media = { kind: 'video', url: 'https://youtu.be/dQw4w9WgXcQ' };

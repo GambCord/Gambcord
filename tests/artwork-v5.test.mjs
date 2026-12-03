@@ -61,6 +61,7 @@ test('profile artwork cannot be stolen, assigned to the wrong slot, or mixed int
 });
 
 test('server artwork requires Manage server, remains member-only, and can be maintained by another manager after commit',async()=>{
+ assert.equal((await call(worker,env,'/v1/register',{uid:'eve',method:'POST',body:{handle:'eve'}})).status,200);
  assert.equal((await upload('icon',{serverId:pair.server.id,uid:'bob'})).status,403);
  const icon=(await upload('icon',{serverId:pair.server.id})).data.artwork.id;
  const banner=(await upload('banner',{serverId:pair.server.id})).data.artwork.id;
