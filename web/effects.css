@@ -1,0 +1,87 @@
+/* Scene animation stays in the banner. Small chat avatars use static frames. */
+.gcfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;border-radius:inherit;contain:paint;--gcfx-accent:#a8e7ef}
+.gcfx>svg{display:block;width:100%;height:100%;overflow:hidden}
+.gcfx--none{background:linear-gradient(0deg,#08132334,transparent)}
+.gcfx--preview{position:relative;min-height:114px;aspect-ratio:8/3;border-radius:10px 10px 0 0}
+.gcfx--over-image>svg{opacity:.5;mix-blend-mode:screen}
+.gcfx--over-image{background:linear-gradient(0deg,#07101e55,transparent 50%)}
+.gcfx-edge{position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--gcfx-accent) 18%,transparent);border-radius:4px;clip-path:polygon(0 0,24% 0,24% 1%,76% 1%,76% 0,100% 0,100% 24%,99.8% 24%,99.8% 76%,100% 76%,100% 100%,76% 100%,76% 99%,24% 99%,24% 100%,0 100%,0 76%,.2% 76%,.2% 24%,0 24%);opacity:.8}
+.gcfx--overworld{image-rendering:pixelated}
+.gcfx-stars{animation:gcfx-stars 7s ease-in-out infinite alternate}
+.gcfx-ringworld-orbit{transform-origin:366px 90px;animation:gcfx-orbital-drift 14s ease-in-out infinite alternate}
+.gcfx-ringworld-scan{animation:gcfx-hud-scan 9s linear infinite}
+.gcfx-ringworld-hud{animation:gcfx-hud-breathe 5s ease-in-out infinite alternate}
+.gcfx-los-santos-beam{transform-origin:455px 182px;animation:gcfx-searchlight 12s ease-in-out infinite alternate}
+.gcfx-city-flight{animation:gcfx-flight 26s ease-in-out infinite alternate}
+.gcfx-city-lights{animation:gcfx-city-traffic 9s linear infinite}
+.gcfx-sway{transform-box:fill-box;transform-origin:50% 100%;animation:gcfx-palm-sway 8s ease-in-out infinite alternate}
+.gcfx-sway-alt{transform-box:fill-box;transform-origin:50% 100%;animation:gcfx-palm-sway 11s ease-in-out -4s infinite alternate-reverse}
+.gcfx-vice-reflection{animation:gcfx-water 5s ease-in-out infinite alternate}
+.gcfx-vice-car{animation:gcfx-car-float 4s ease-in-out infinite alternate}
+.gcfx-vice-streaks{animation:gcfx-vice-speed 3s ease-in-out infinite}
+.gcfx-voxel-cloud{animation:gcfx-clouds 18s ease-in-out infinite alternate}
+.gcfx-portal{animation:gcfx-portal-glow 4s ease-in-out infinite alternate}
+.gcfx-portal-particles{animation:gcfx-pixel-rise 6s ease-in-out infinite alternate}
+.gcfx-city-signs{animation:gcfx-hud-breathe 6s ease-in-out infinite alternate}
+.gcfx-rain{animation:gcfx-rain-fall 2.7s linear infinite}
+.gcfx-city-drone{animation:gcfx-drone 11s ease-in-out infinite alternate}
+.gcfx-race-stripes{animation:gcfx-road-motion 1.9s linear infinite}
+.gcfx-speed-trails{animation:gcfx-speed 2.4s ease-out infinite}
+.gcfx-racer{animation:gcfx-car-float 2.2s ease-in-out infinite alternate}
+.gcfx-race-hud{animation:gcfx-hud-breathe 4s ease-in-out infinite alternate}
+.gcfx-arcade-cabinet{animation:gcfx-cabinet-float 6s ease-in-out infinite alternate}
+.gcfx-crt-lines{animation:gcfx-crt 3.8s linear infinite}
+.gcfx-pixel-ship{animation:gcfx-pixel-ship 4s steps(4,end) infinite alternate}
+.gcfx-arcade-tile{transform-box:fill-box;transform-origin:center;animation:gcfx-arcade-block 8s ease-in-out infinite alternate}
+.gcfx-arcade-tile-two{animation-duration:11s;animation-delay:-3s}.gcfx-arcade-tile-three{animation-duration:9s;animation-delay:-5s}
+/* Existing card layout remains compact, with a little more room for scene detail. */
+.profile-popout .profile-banner:has(.gcfx:not(.gcfx--none)){height:122px}
+.profile-card:has(.gcfx--ringworld){--profile-accent:#81f2ce}.profile-card:has(.gcfx--los_santos){--profile-accent:#ffc47b}.profile-card:has(.gcfx--vice_city){--profile-accent:#ff8ed8}.profile-card:has(.gcfx--overworld){--profile-accent:#9aeb75}.profile-card:has(.gcfx--night_city){--profile-accent:#74efff}.profile-card:has(.gcfx--midnight_run){--profile-accent:#ac9cff}.profile-card:has(.gcfx--arcade){--profile-accent:#ffdb80}
+.profile-popout .profile-card:has(.gcfx:not(.gcfx--none)){background:linear-gradient(180deg,color-mix(in srgb,var(--profile-accent) 7%,var(--panel)),var(--panel) 58%)}
+.profile-card-tag{z-index:2}
+.avatar.gcfx-avatar::before,.avatar.gcfx-avatar::after{content:none!important;animation:none!important}
+.gcfx-avatar>.avatar-ornament{display:none}
+.gcfx-avatar-frame{position:absolute;inset:-6px;display:block;z-index:4;pointer-events:none;color:var(--gcfx-accent);border-radius:inherit;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--gcfx-accent) 32%,transparent))}
+.gcfx-avatar-frame>svg{width:100%;height:100%;display:block}
+.avatar.small .gcfx-avatar-frame{inset:-4px;filter:none}
+.message .gcfx-avatar-frame,.member .gcfx-avatar-frame,.voice-peer .gcfx-avatar-frame{filter:none}
+.avatar.large .gcfx-frame-orbit{transform-origin:40px 40px;animation:gcfx-avatar-ring 16s linear infinite}
+.gcfx-avatar[data-gaming-effect=overworld]{border-radius:10px}
+.gcfx-avatar[data-gaming-effect=arcade]{border-radius:12px}
+/* Optional picker classes let the app show each complete scene, not just a dot. */
+.gcfx-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gcfx-choice{padding:0;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;border:1px solid var(--border,#324155);border-radius:12px;color:var(--text,#e7edf9);background:var(--panel,#132039);text-align:left;cursor:pointer;min-width:0;transition:border-color .18s,box-shadow .18s,transform .18s}
+.gcfx-choice:hover{transform:translateY(-2px);border-color:var(--gcfx-accent,#8eacf5)}
+.gcfx-choice.active,.gcfx-choice[aria-pressed=true]{border-color:var(--gcfx-accent,#8eacf5);box-shadow:0 0 0 1px color-mix(in srgb,var(--gcfx-accent,#8eacf5) 40%,transparent)}
+.gcfx-choice:focus-visible{outline:2px solid var(--gcfx-accent,#8eacf5);outline-offset:3px}
+.gcfx-choice-copy{display:flex;flex-direction:column;gap:3px;padding:12px 13px 14px}
+.gcfx-choice-copy strong{font-size:14px;font-weight:750}.gcfx-choice-copy small{font-size:12px;line-height:1.5;color:var(--muted,#aab5ca)}
+.gcfx-choice .gcfx--preview{width:100%;min-height:100px;max-height:126px}
+.gcfx-choice:not(:hover):not(:focus-visible):not(.active):not([aria-pressed=true]) .gcfx *{animation-play-state:paused}
+.gcfx-choice .gcfx--none{min-height:100px;background:radial-gradient(ellipse at 65% 25%,#6d76ac45,transparent 65%),linear-gradient(135deg,#17253a,#27304e)}
+.gcfx-choice .gcfx--none::after{content:'YOUR ORIGINAL LOOK';position:absolute;inset:0;display:grid;place-items:center;font-size:10px;letter-spacing:2px;color:#abb8d1}
+@keyframes gcfx-stars{from{opacity:.5}to{opacity:1}}
+@keyframes gcfx-orbital-drift{from{translate:0 0;rotate:-1.5deg}to{translate:-4px 3px;rotate:1.5deg}}
+@keyframes gcfx-hud-scan{0%{translate:0 -60px;opacity:0}12%{opacity:1}85%{opacity:.7}100%{translate:0 120px;opacity:0}}
+@keyframes gcfx-hud-breathe{from{opacity:.7}to{opacity:1}}
+@keyframes gcfx-searchlight{from{rotate:-17deg;opacity:.55}to{rotate:24deg;opacity:1}}
+@keyframes gcfx-flight{from{translate:-90px 2px}to{translate:180px -8px}}
+@keyframes gcfx-city-traffic{from{translate:-120px 0;opacity:0}15%,85%{opacity:.75}to{translate:180px 3px;opacity:0}}
+@keyframes gcfx-palm-sway{from{rotate:-1.3deg}to{rotate:1.3deg}}
+@keyframes gcfx-water{from{translate:-4px 0;opacity:.6}to{translate:5px 1px;opacity:.95}}
+@keyframes gcfx-car-float{from{translate:0 0}to{translate:0 1.5px}}
+@keyframes gcfx-vice-speed{0%{translate:4px 0;opacity:0}35%{opacity:.9}100%{translate:-70px 1px;opacity:0}}
+@keyframes gcfx-clouds{from{translate:-6px 0}to{translate:12px 0}}
+@keyframes gcfx-portal-glow{from{opacity:.72}to{opacity:1}}
+@keyframes gcfx-pixel-rise{from{translate:0 7px;opacity:.55}to{translate:3px -9px;opacity:1}}
+@keyframes gcfx-rain-fall{from{translate:2px -20px}to{translate:-6px 15px}}
+@keyframes gcfx-drone{from{translate:-14px 0}to{translate:26px -9px}}
+@keyframes gcfx-road-motion{from{translate:0 -6px;opacity:.55}to{translate:0 7px;opacity:1}}
+@keyframes gcfx-speed{0%{scale:.65 1;opacity:0}25%{opacity:.8}100%{scale:1.2 1;opacity:0}}
+@keyframes gcfx-cabinet-float{from{translate:0 0;rotate:-.3deg}to{translate:0 -3px;rotate:.3deg}}
+@keyframes gcfx-crt{from{translate:0 -2px;opacity:.55}to{translate:0 2px;opacity:.85}}
+@keyframes gcfx-pixel-ship{from{translate:-4px 0}to{translate:4px -2px}}
+@keyframes gcfx-arcade-block{from{translate:0 3px;rotate:-3deg}to{translate:0 -6px;rotate:4deg}}
+@keyframes gcfx-avatar-ring{from{rotate:0deg}to{rotate:360deg}}
+@media(max-width:520px){.gcfx-picker{gap:9px}.gcfx-choice-copy{padding:10px}.gcfx-choice .gcfx--preview{min-height:86px}.profile-popout .profile-banner:has(.gcfx:not(.gcfx--none)){height:112px}}
+@media(prefers-reduced-motion:reduce){.gcfx *,.gcfx-avatar-frame *,.gcfx-choice{animation:none!important;transition:none!important}.gcfx-ringworld-scan{opacity:.2}.gcfx-speed-trails,.gcfx-vice-streaks{opacity:.45}}

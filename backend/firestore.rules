@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All data access goes through the authenticated, rate-limited Worker.
+    // The Worker's service account uses IAM; it never uses browser credentials.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,37 @@
+name: Deploy GambCord backend
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gambcord-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install deployment tool
+        run: npm install
+      - name: Check schema and critical backend behavior
+        run: npm test --prefix ..
+      - name: Create database tables if missing
+        run: npx wrangler d1 execute DB --remote --file=schema.sql
+      - name: Deploy Worker source
+        run: npx wrangler deploy
+      - name: Upload Firebase credential privately
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node upload-ci-secret.mjs
